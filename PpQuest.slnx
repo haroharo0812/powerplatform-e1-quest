@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PpQuest.App/PpQuest.App.csproj" />
+    <Project Path="src/PpQuest.Core/PpQuest.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PpQuest.Tests/PpQuest.Tests.csproj" />
+  </Folder>
+</Solution>

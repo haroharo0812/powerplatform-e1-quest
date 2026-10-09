@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PpQuest.Core\PpQuest.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>PpQuest</AssemblyName>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AssemblyTitle>工房クエスト Power Platform E1 編</AssemblyTitle>
+    <Product>工房クエスト ～E1 で作る Power Apps・Power Automate・SharePoint リスト～</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+</Project>

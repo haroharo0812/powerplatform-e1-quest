@@ -1,0 +1,71 @@
+﻿// 社内依頼ポータル: 画面ごとのコントロールの式 (コントロール名.プロパティ: 式)
+
+// ===== App =====
+// App: 役割で最初の画面を変える (OnStart の Navigate は使わない)
+App.StartScreen: If(IsAdmin, scrAdmin, scrHome)
+// App: エラーを記録してから既定の帯を出す
+App.OnError: Trace("error: " & FirstError.Message); Error(FirstError)
+
+// ===== scrHome =====
+// コンテナー (横): 色は名前付き数式から (直書きしない)
+conHeader.Fill: ThemePrimary
+// テキストラベル: 誰としてログインしているかを見せる
+lblTitle.Text: AppTitle & "  " & User().FullName & " (" & CurrentRole & ")"
+// コンポーネント (サイドメニュー): 共通の部品はコンポーネントにして全画面で使い回す
+cmpNav.Items: Table({名前: "依頼", 画面: "scrHome"}, {名前: "集計", 画面: "scrReport"}, {名前: "管理", 画面: "scrAdmin"})
+// テキスト入力: 検索語
+txtSearch.Default: ""
+// ギャラリー (縦): リスト 1: 依頼。Search ではなく StartsWith (委任のため)
+galRequests.Items: If(IsBlank(txtSearch.Text), VisibleRequests, Filter(VisibleRequests, StartsWith(件名, txtSearch.Text)))
+// 四角形 (ギャラリー内): 状態の色を関数に
+recStatus.Fill: StatusColor(ThisItem.状態.Value)
+// テキストラベル (ギャラリー内): 期限の表示を関数に
+lblDue.Text: DueLabel(ThisItem.期限)
+// テキストラベル (ギャラリー内): 役割で列を隠す (見せ方だけ。権限ではない)
+lblAmount.Visible: CurrentRole <> "一般"
+// アイコン (ギャラリー内): 機密の印
+icoSecret.Visible: ThisItem.機密 && IsApprover
+// ギャラリー (縦): リスト 2: 作業記録。選んだ依頼で子を絞る
+galLogs.Items: Filter(作業記録, 対象依頼.Id = galRequests.Selected.ID)
+// ギャラリー (横): リスト 3: 部署マスタ
+galDept.Items: Sort(部署マスタ, 部署名, SortOrder.Ascending)
+// テキストラベル: リスト 4: 権限 (名前付き数式経由)
+lblMyRole.Text: "役割: " & CurrentRole & " / 部署: " & CurrentDept
+// ボタン: 承認者にだけ、承認待ちの時だけ出す
+btnApprove.Visible: IsApprover && galRequests.Selected.状態.Value = "承認待ち"
+// ボタン: Patch の失敗を IfError で受ける
+btnApprove.OnSelect: IfError(Patch(依頼, galRequests.Selected, {状態: {Value: "対応中"}}), Notify("更新できませんでした: " & FirstError.Message, NotificationType.Error), Notify("承認しました", NotificationType.Success))
+// ボタン: 新規作成画面へ
+btnNew.OnSelect: NewForm(frmRequest); Navigate(scrEdit, ScreenTransition.Cover)
+// ボタン: 委任できない件数はフローで数える
+btnCount.OnSelect: Set(varDone, 完了件数の集計.Run("完了").count)
+
+// ===== scrEdit =====
+// 編集フォーム: フォームは SharePoint の列に合わせて自動で入力欄を作る
+frmRequest.DataSource: 依頼
+// 編集フォーム: 選んだ行
+frmRequest.Item: galRequests.Selected
+// データカード (担当者): 役割で編集できる項目を変える
+dcAssignee.DisplayMode: If(IsApprover, DisplayMode.Edit, DisplayMode.View)
+// データカード (金額): 一般の人には金額欄を出さない
+dcAmount.Visible: CurrentRole <> "一般"
+// ボタン: 保存
+btnSave.OnSelect: SubmitForm(frmRequest)
+// 編集フォーム: 成功したら戻る
+frmRequest.OnSuccess: Notify("保存しました", NotificationType.Success); Back()
+// 編集フォーム: 失敗の理由を見せる
+frmRequest.OnFailure: Notify("保存できませんでした: " & frmRequest.Error, NotificationType.Error)
+
+// ===== scrAdmin =====
+// ボタン: 条件に合う行をまとめて更新 (ForAll + Patch。件数が多いとき 2,000 件の上限に注意)
+btnCloseOld.OnSelect: ForAll(Filter(依頼, 状態.Value = "対応中", 期限 < DateAdd(Today(), -60)) As r, Patch(依頼, r, {状態: {Value: "差戻し"}}))
+// ギャラリー (縦): 権限リストの管理
+galRoles.Items: Sort(権限, 氏名, SortOrder.Ascending)
+// テキストラベル: Entra のグループで役割を決める方法 (Office 365 Groups は標準コネクタ)
+lblGroup.Text: "管理者グループの人数: " & CountRows(Office365Groups.ListGroupMembers("<グループの ID>").value)
+
+// ===== scrReport =====
+// テキストラベル: フローが返した件数
+lblDone.Text: "完了: " & Text(varDone, "#,##0") & " 件"
+// ギャラリー: 種別ごとの行を作る (件数はフローで)
+galByKind.Items: ForAll(["修理", "購入", "IT", "総務"] As k, {種別: k.Value})
