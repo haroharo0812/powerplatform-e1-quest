@@ -11,11 +11,11 @@ namespace PpQuest.App.Scenes;
 /// </summary>
 public sealed class RehireLabScene : Scene
 {
-    public static readonly string[] Tabs = ["申請", "権限", "公開項目", "マッチング", "調整", "契約書", "見積", "キット"];
+    public static readonly string[] Tabs = ["申請", "権限", "公開項目", "マッチング", "調整", "契約書", "見積", "キット", "構成案"];
     public static readonly string[] EstimateViews = ["作るもの", "変化", "要件", "制約"];
 
     private readonly Func<Scene> _back;
-    private readonly int[] _sel = new int[Tabs.Length + EstimateViews.Length];
+    private readonly int[] _sel = new int[Tabs.Length + EstimateViews.Length + 3];
     private RehireWorld _w = RehireData.Build();
     private IReadOnlyList<InputCase> _inputs = [];
     private readonly Dictionary<(string, SecurityDesign), AccessReport> _reports = [];
@@ -44,7 +44,37 @@ public sealed class RehireLabScene : Scene
         _status = "再雇用支援の模型 (申請 48 件・募集 14 件)。操作すると模型の中身が変わります。Del で初めの状態に戻します。";
     }
 
-    private int SelIndex => Tab == 6 ? Tabs.Length + EstimateView : Tab;
+    private int SelIndex => Tab == 6 ? Tabs.Length + EstimateView : Tab == 8 ? Tabs.Length + EstimateViews.Length + (int)PlanView : Tab;
+
+    /// <summary>構成案タブで見ている案 (推奨・標準・ミニマム)。</summary>
+    public PlanKind PlanView { get; set; } = PlanKind.Minimum;
+
+    private IReadOnlyList<Plan>? _plans;
+
+    public IReadOnlyList<Plan> Plans => _plans ??= RehirePlans.All(RehireData.Build());
+
+    /// <summary>構成案タブの行 (見出し・詳しい説明・色)。</summary>
+    public IReadOnlyList<(string Text, int Color, string Title, string Detail)> PlanRows()
+    {
+        var p = Plans[(int)PlanView];
+        var rows = new List<(string, int, string, string)>
+        {
+            ("概要", White, p.Name, p.Summary),
+        };
+        var cmp = RehirePlans.Compare(RehireData.Build());
+        string[] keys = ["SharePoint リスト", "Microsoft Forms のフォーム", "リストのビュー (手作業用)", "画面", "アプリの式", "クラウドフロー", "フローの手順の合計", "行の固有の権限を付けるリスト"];
+        rows.Add(("作るもの", White, "作るものの個数", string.Join(" / ", cmp.Where(x => keys.Contains(x.Item)).Select(x => $"{x.Item.Replace("Microsoft ", "").Replace(" (手作業用)", "")} {x.Counts[(int)PlanView]}"))));
+        foreach (var r in p.Requirements)
+        {
+            var req = RehireEstimate.Requirements.First(x => x.No == r.No);
+            rows.Add(($"要件 {r.No} {req.Text}", VerdictColor(r.Verdict), $"要件 {r.No}: {RehireFacts.VerdictText(r.Verdict)}", req.Text + " → " + r.How));
+        }
+        foreach (var m in p.Manual)
+            rows.Add(($"手作業 {m.Name}", Orange, $"手作業 {m.Name} (年 {m.HoursPerYear:0.0} 時間)", $"{m.How}。1 回 {m.Minutes:0} 分 × 年 {m.PerYear:0} 回 (目安)。{(m.Risk.Length > 0 ? "起きやすいこと: " + m.Risk + "。防ぎ方: " + m.Guard : "")}"));
+        foreach (var r in p.Risks) rows.Add(($"注意 {r}", Pink, "気をつけること", r));
+        foreach (var (step, add) in RehirePlans.Upgrade) rows.Add((step, Sky, step, add));
+        return rows;
+    }
 
     public int Selected => _sel[SelIndex];
 
@@ -69,7 +99,8 @@ public sealed class RehireLabScene : Scene
             2 => RehireEstimate.Requirements.Count,
             _ => RehireFacts.Limits.Count,
         },
-        _ => Lint.Count,
+        7 => Lint.Count,
+        _ => PlanRows().Count,
     };
 
     public void Select(int i) => _sel[SelIndex] = Math.Clamp(i, 0, Math.Max(0, Count - 1));
@@ -248,7 +279,8 @@ public sealed class RehireLabScene : Scene
             case 4: DrawBoard(c); break;
             case 5: DrawContract(c); break;
             case 6: DrawEstimate(c); break;
-            default: DrawKit(c); break;
+            case 7: DrawKit(c); break;
+            default: DrawPlans(c); break;
         }
         c.Window(2, 150, 380, 64, Navy, Peach);
         var st = PixelCanvas.Wrap(_status, 362, FontSize.Small);
@@ -266,7 +298,8 @@ public sealed class RehireLabScene : Scene
         4 => "Enter: 次の操作を正しい人で  T: 違う役割の人で試す  K: 働きかけを送る",
         5 => "Enter: 契約書を発行する (成約の調整)",
         6 => $"V / 1〜4: 表示を切替 (今: {EstimateViews[EstimateView]})",
-        _ => "Enter: 再雇用の構築キットを書き出す (マイ ドキュメント\\工房クエスト)",
+        7 => "Enter: 再雇用の構築キットを書き出す (マイ ドキュメント\\工房クエスト)",
+        _ => $"P: 案を切替 (今: {RehirePlans.KindName(PlanView)})  権限の守り方はどの案でも同じ",
     };
 
     private void List(PixelCanvas c, IReadOnlyList<(string Text, int Color)> items, int width = 120)
@@ -527,6 +560,29 @@ public sealed class RehireLabScene : Scene
         }
     }
 
+    private void DrawPlans(PixelCanvas c)
+    {
+        var rows = PlanRows();
+        List(c, rows.Select(r => (r.Text, r.Color)).ToList(), 150);
+        var p = Plans[(int)PlanView];
+        var row = rows[Math.Min(Selected, rows.Count - 1)];
+        c.Window(154, 30, 228, 118, Black, Peach);
+        var cx = 160;
+        foreach (var k in Enum.GetValues<PlanKind>())
+        {
+            var name = RehirePlans.KindName(k);
+            var w = PixelCanvas.Measure(name, FontSize.Small) + 6;
+            c.Fill(cx, 34, w, 11, k == PlanView ? Yellow : Slate);
+            c.Text(name, cx + 3, 35, Black, FontSize.Small);
+            cx += w + 3;
+        }
+        c.Text($"画面{p.Screens.Count} フロー{p.Flows.Count} Forms{p.Forms.Count} 手作業 年{p.ManualHoursPerYear:0}時間", 160, 48, Silver, FontSize.Small);
+        Lines(c, row.Title, 160, 62, 216, 1, Yellow);
+        Lines(c, row.Detail, 160, 74, 216, 6, White);
+        var leaks = RehireSecurity.CheckAll(World, p.Security).Sum(r => r.Leaks.Count);
+        c.Label($"守り方: {RehireSecurity.DesignName(p.Security)}・漏れ {leaks}", 160, 135, Black, leaks == 0 ? Green : Red);
+    }
+
     private void DrawKit(PixelCanvas c)
     {
         var lint = Lint;
@@ -583,6 +639,9 @@ public sealed class RehireLabScene : Scene
                 break;
             case Keys.K when Tab == 4:
                 Reach();
+                break;
+            case Keys.P when Tab == 8:
+                PlanView = (PlanKind)(((int)PlanView + 1) % 3);
                 break;
             case Keys.V when Tab == 6:
                 EstimateView = (EstimateView + 1) % EstimateViews.Length;

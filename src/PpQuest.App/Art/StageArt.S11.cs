@@ -425,7 +425,7 @@ public static partial class StageArt
     {
         Grid(c, Navy, Black);
         var w = Rw(x);
-        var designs = Enum.GetValues<SecurityDesign>();
+        var designs = Enum.GetValues<SecurityDesign>().Where(d => d != SecurityDesign.FormsBased).ToArray();
         var vals = designs.Select(d => RehireSecurity.CheckAll(w, d).Sum(r => r.Leaks.Count)).ToArray();
         var max = Math.Log10(Math.Max(10, vals.Max()) + 1);
         c.Text("リストを直接開くと読めてしまう組 (全員 × 全行 × 全項目)", 10, 18, Yellow, FontSize.Small);
@@ -809,7 +809,7 @@ public static partial class StageArt
         for (var i = 0; i < files.Count; i++)
         {
             var on = t > 0.3 * i;
-            var y = 20 + i * 15;
+            var y = 18 + i * 13;
             c.Sprite("file", 10, y, 1);
             c.Text(files[i].Name, 26, y + 2, on ? White : Slate, FontSize.Small);
             if (on) Check(c, 270, y + 2);
@@ -831,6 +831,6 @@ public static partial class StageArt
         for (var i = 0; i < 6; i++)
             c.Sprite("star", 40 + i * 56, 90 + (int)(Math.Sin(t * 3 + i) * 6), 2);
         Pico(c, 170, 76, t);
-        c.TextCenter("再雇用支援編 クリア！", 192, 124, Yellow);
+        c.TextCenter("次は ミニマム構成 →", 192, 124, Yellow);
     }
 }

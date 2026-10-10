@@ -128,5 +128,10 @@ public sealed class SimFacts
         d["rh.formulas.ok"] = lint.Count(l => l.Ok).ToString();
         d["rh.tests"] = N(RehireEstimate.TestPoints(w).Count);
         d["rh.years"] = RehireSecurity.YearsToLimit(w, 80).ToString("0");
+        var plans = RehirePlans.All(w);
+        d["rh.full.hours"] = plans[0].ManualHoursPerYear.ToString("0");
+        d["rh.min.hours"] = plans[2].ManualHoursPerYear.ToString("0");
+        d["rh.full.screens"] = plans[0].Screens.Count.ToString();
+        d["rh.min.flows"] = plans[2].Flows.Count.ToString();
     }
 }

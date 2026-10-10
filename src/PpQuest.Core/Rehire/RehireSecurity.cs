@@ -16,6 +16,12 @@ public enum SecurityDesign
 
     /// <summary>推奨: 写し (部署向け申請情報) + 行ごとの固有の権限 + 版の履歴なし + 書き込みはフロー経由。</summary>
     Recommended,
+
+    /// <summary>
+    /// 標準・ミニマム構成: 希望者と部署はアプリを使わず、申請は Microsoft Forms、部署の回答は承認 (メール)。
+    /// 希望者はリストを一切読めない (自分の申請は Forms の回答の控えで見る)。部署は写しの自部署の行だけ。
+    /// </summary>
+    FormsBased,
 }
 
 /// <summary>SharePoint で「読めてしまう」もの 1 つ。Store はリスト名、Field は項目 (雇用条件などの塊はまとめて 1 つ)。</summary>
@@ -44,6 +50,7 @@ public static class RehireSecurity
         SecurityDesign.UiOnly => "隠すだけ",
         SecurityDesign.CreatorOnly => "作成者のみ読取",
         SecurityDesign.ProjectionWithVersions => "写し(版あり)",
+        SecurityDesign.FormsBased => "Forms方式",
         _ => "推奨",
     };
 
@@ -52,6 +59,7 @@ public static class RehireSecurity
         SecurityDesign.UiOnly => "リストはサイトの権限のまま (全社員が読める)。アプリの Visible で項目を隠す",
         SecurityDesign.CreatorOnly => "申請リストを「作成者のみ読み取り」に。部署にも全件を読む権限が要るので、部署は隠したい項目まで読める",
         SecurityDesign.ProjectionWithVersions => "写しを作るが、版の履歴を取ったまま上書き。非公開にした項目が過去の版に残る",
+        SecurityDesign.FormsBased => "標準・ミニマム構成。希望者はリストを読めない (Forms の控えで確認)、部署は写しの自部署の行だけ。ほかは推奨と同じ",
         _ => "写し + 行の固有の権限 + 写しは版なし (非公開化は作り直し) + 書き込みはフロー",
     };
 
@@ -119,6 +127,7 @@ public static class RehireSecurity
                     _ => true,
                 },
                 SecurityDesign.ProjectionWithVersions => rec(u),
+                SecurityDesign.FormsBased => !version && rec(u) && u.Role != RRole.Applicant && !(u.Role == RRole.Dept && store == "調整台帳"),
                 _ => !version && rec(u),
             };
             if (can) readable.Add(new Exposure(store, appId, field, version));
@@ -130,9 +139,9 @@ public static class RehireSecurity
     public static IReadOnlyList<AccessReport> CheckAll(RehireWorld w, SecurityDesign design) => w.Users.Select(u => Check(w, u, design)).ToList();
 
     /// <summary>推奨の設計で、本来読めるはずのものが読めない (足りない) 組。網羅性の確認 (漏れの反対)。</summary>
-    public static IReadOnlyList<(RUser User, int AppId, string Field)> Missing(RehireWorld w, RUser u)
+    public static IReadOnlyList<(RUser User, int AppId, string Field)> Missing(RehireWorld w, RUser u, SecurityDesign design = SecurityDesign.Recommended)
     {
-        var r = Check(w, u, SecurityDesign.Recommended).Readable.Select(e => (e.AppId, e.Field)).ToHashSet();
+        var r = Check(w, u, design).Readable.Select(e => (e.AppId, e.Field)).ToHashSet();
         var miss = new List<(RUser, int, string)>();
         foreach (var a in w.Applications)
             foreach (var f in RehireSchema.Fields)

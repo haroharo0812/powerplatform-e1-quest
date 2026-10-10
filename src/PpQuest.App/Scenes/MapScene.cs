@@ -19,7 +19,7 @@ public sealed class MapScene : Scene
     /// <summary>第 2 章 (再雇用支援編) の場所。</summary>
     public static readonly (int X, int Y)[] RehireNodes =
     [
-        (36, 112), (96, 80), (156, 112), (216, 80), (276, 112), (340, 80),
+        (30, 112), (82, 80), (134, 112), (186, 80), (238, 112), (290, 80), (346, 112),
     ];
 
     public static int StageCount => Nodes.Length + RehireNodes.Length;
@@ -83,8 +83,8 @@ public sealed class MapScene : Scene
     {
         (int X, int W, int Color, string Name)[] regions =
         [
-            (0, 64, Brown, "設計"), (64, 64, Forest, "申請"), (128, 64, Plum, "項目の鍵"),
-            (192, 64, Navy, "調整"), (256, 64, Brown, "契約"), (320, 64, Forest, "見積"),
+            (0, 56, Brown, "設計"), (56, 52, Forest, "申請"), (108, 52, Plum, "鍵"),
+            (160, 52, Navy, "調整"), (212, 52, Brown, "契約"), (264, 52, Forest, "見積"), (316, 68, Plum, "ミニマム"),
         ];
         foreach (var (rx, rw, col, name) in regions)
         {
@@ -93,11 +93,12 @@ public sealed class MapScene : Scene
             c.Text(name, rx + 2, 136, White, FontSize.Small);
         }
         c.Sprite("hakase", 14, 22, 1);
-        c.Sprite("file", 80, 24, 1);
-        c.Sprite("lock", 146, 24, 1);
-        c.Sprite("person", 206, 22, 1);
-        c.Sprite("shield", 272, 24, 1);
-        c.Sprite("star", 338, 26, 1);
+        c.Sprite("file", 74, 24, 1);
+        c.Sprite("lock", 126, 24, 1);
+        c.Sprite("person", 178, 22, 1);
+        c.Sprite("shield", 230, 24, 1);
+        c.Sprite("star", 282, 26, 1);
+        c.Sprite("gear", 342, 26, 1);
         c.Label("第 2 章 再雇用支援編", 140, 48, Black, Peach);
     }
 

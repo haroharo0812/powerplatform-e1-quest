@@ -406,10 +406,10 @@ public static class RehireDesignTests
 public static class RehireKitTests
 {
     [Test]
-    public static void キットは8つで外部リンクは新しいタブ()
+    public static void キットは9つで外部リンクは新しいタブ()
     {
         var files = RehireKit.Files(RShared.World);
-        Assert.Equal(8, files.Count);
+        Assert.Equal(9, files.Count);
         foreach (var (name, text, _) in files)
         {
             Assert.True(text.Length > 500, name);
@@ -474,9 +474,10 @@ public static class RehireLabTests
             for (var tab = 0; tab < RehireLabScene.Tabs.Length; tab++)
             {
                 lab.Tab = tab;
-                for (var v = 0; v < (tab == 6 ? RehireLabScene.EstimateViews.Length : 1); v++)
+                for (var v = 0; v < (tab == 6 ? RehireLabScene.EstimateViews.Length : tab == 8 ? 3 : 1); v++)
                 {
-                    lab.EstimateView = v;
+                    lab.EstimateView = tab == 6 ? v : 0;
+                    lab.PlanView = tab == 8 ? (PlanKind)v : PlanKind.Minimum;
                     for (var i = 0; i < 60; i += design == SecurityDesign.Recommended ? 1 : 7)
                     {
                         lab.Select(i);
@@ -515,5 +516,85 @@ public static class RehireLabTests
         Assert.Equal(0, lab.WriteKit().Count);
         lab.ResetWorld();
         Assert.False(lab.World.Publish["健康上の配慮"]);
+    }
+}
+
+public static class RehirePlanTests
+{
+    [Test]
+    public static void 三つの構成案は作るものが減り手作業が増える()
+    {
+        var ps = RehirePlans.All(RShared.World);
+        Assert.Equal(3, ps.Count);
+        var (full, std, min) = (ps[0], ps[1], ps[2]);
+        Assert.True(full.Screens.Count > std.Screens.Count && std.Screens.Count > min.Screens.Count && min.Screens.Count == 0);
+        Assert.True(full.FlowSteps > std.FlowSteps && std.FlowSteps > min.FlowSteps);
+        Assert.True(full.Flows.Count >= std.Flows.Count && std.Flows.Count > min.Flows.Count);
+        Assert.True(min.ManualHoursPerYear > std.ManualHoursPerYear && min.ManualHoursPerYear > full.ManualHoursPerYear);
+        Assert.Equal(2, min.Forms.Count);
+        Assert.True(min.Views.Count >= 4, "手作業用のビュー");
+        foreach (var p in ps)
+        {
+            Assert.True(p.Screens.All(id => RehireDesign.Screens.Any(s => s.Id == id)), p.Name);
+            Assert.True(p.Lists.All(l => RehireSchema.List(l) is not null), p.Name);
+            Assert.True(RehireFlows.ConnectorTiers(p.Flows).All(c => c.Tier == Tier.Standard), p.Name + " は標準コネクタだけ");
+            Assert.True(p.Flows.All(f => f.Steps.Count <= E1Facts.ActionsPerFlow));
+        }
+        var cmp = RehirePlans.Compare(RShared.World);
+        Assert.True(cmp.All(r => r.Counts.Length == 3));
+        Assert.Equal(1, cmp.First(r => r.Item == "行の固有の権限を付けるリスト").Counts[2]);
+    }
+
+    [Test]
+    public static void どの案でも権限の守り方は同じで漏れはゼロ()
+    {
+        var w = RShared.World;
+        foreach (var p in RehirePlans.All(w))
+            Assert.Equal(0, RehireSecurity.CheckAll(w, p.Security).Sum(r => r.Leaks.Count), p.Name);
+        foreach (var u in w.Users.Where(u => u.Role == RRole.Applicant))
+            Assert.Equal(0, RehireSecurity.Check(w, u, SecurityDesign.FormsBased).Readable.Count, "Forms 方式では希望者はリストを読めない");
+        foreach (var u in w.Users.Where(u => u.Role == RRole.Dept))
+            Assert.True(RehireSecurity.Check(w, u, SecurityDesign.FormsBased).Readable.All(e => e.Store == "部署向け申請情報"), u.Name);
+        Assert.Equal(0, RehireSecurity.Missing(w, w.Hr, SecurityDesign.FormsBased).Count, "働き方支援は全部読める");
+    }
+
+    [Test]
+    public static void 手作業に権限の付与は入れず公開項目の再反映は残す()
+    {
+        foreach (var p in RehirePlans.All(RShared.World))
+        {
+            Assert.False(p.Manual.Any(m => m.How.Contains("権限を付け") || m.How.Contains("アクセス許可")), p.Name + ": 人が権限を付ける作業がある");
+            Assert.True(p.Flows.Any(f => f.Id == "republish"), p.Name + ": 公開項目を変えたら写しを作り直すフローが要る");
+            Assert.Equal(13, p.Requirements.Count);
+            Assert.False(p.Requirements.Any(r => r.Verdict == Verdict.No), p.Name + " に満たせない要件がある");
+            Assert.True(p.Requirements.Where(r => r.Verdict != Verdict.Ok).All(r => r.How.Length > 0));
+        }
+        var min = RehirePlans.All(RShared.World)[2];
+        Assert.True(min.Manual.All(m => m.Risk.Length > 0 && m.Guard.Length > 0), "ミニマムの手作業には起きやすいことと防ぎ方を書く");
+        Assert.True(min.Flows.Any(f => f.Trigger.Contains("選択したアイテム")));
+        Assert.True(min.Flows.Any(f => f.Steps.Any(s => s.Connector == "Microsoft Forms")));
+        Assert.Equal(3, RehirePlans.Upgrade.Count);
+    }
+
+    [Test]
+    public static void 構成案の比較資料()
+    {
+        var html = RehireKit.PlansHtml(RShared.World);
+        foreach (var k in new[] { "推奨 (フル)", "標準", "ミニマム", "手作業", "段階", "漏れ 0" }) Assert.True(html.Contains(k), k);
+        Assert.False(html.Contains("漏れ 1") || html.Contains("万円"), "漏れがある案や金額は無い");
+        Assert.True(RehireKit.EstimateHtml(RShared.World).Contains("19_再雇用_構成案の比較.html"));
+    }
+
+    [Test]
+    public static void 工房の構成案タブ()
+    {
+        using var game = TestGame.Create();
+        var lab = new RehireLabScene(game, () => new TitleScene(game), offline: true) { Tab = 8 };
+        Assert.Equal(PlanKind.Minimum, lab.PlanView);
+        var rows = lab.PlanRows();
+        Assert.True(rows.Count >= 20 && rows.Any(r => r.Text.StartsWith("手作業", StringComparison.Ordinal)));
+        lab.Key(Keys.P);
+        Assert.Equal(PlanKind.Full, lab.PlanView);
+        Assert.True(lab.PlanRows().Count < rows.Count, "推奨は手作業の行が少ない");
     }
 }

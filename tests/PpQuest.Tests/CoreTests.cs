@@ -17,12 +17,12 @@ internal static class Shared
 public static class CatalogTests
 {
     [Test]
-    public static void ステージは1から16まで連番()
+    public static void ステージは1から17まで連番()
     {
-        Assert.Equal(16, StageCatalog.All.Count);
-        for (var i = 0; i < 16; i++) Assert.Equal(i + 1, StageCatalog.All[i].No);
+        Assert.Equal(17, StageCatalog.All.Count);
+        for (var i = 0; i < 17; i++) Assert.Equal(i + 1, StageCatalog.All[i].No);
         Assert.Equal(55, StageCatalog.All.Where(s => s.No <= 10).Sum(s => s.Beats.Count));
-        Assert.Equal(36, StageCatalog.All.Where(s => s.No >= StageCatalog.RehireFirst).Sum(s => s.Beats.Count));
+        Assert.Equal(42, StageCatalog.All.Where(s => s.No >= StageCatalog.RehireFirst).Sum(s => s.Beats.Count));
     }
 
     [Test]
@@ -411,7 +411,7 @@ public static class KitTests
     {
         var dir = Path.Combine(Path.GetTempPath(), "ppq_kit_" + Guid.NewGuid().ToString("N")[..8]);
         var files = KitWriter.Write(dir, Shared.Data);
-        Assert.Equal(13, files.Count);
+        Assert.Equal(14, files.Count);
         foreach (var f in files) Assert.True(new FileInfo(f).Length > 500, f);
         foreach (var h in files.Where(f => f.EndsWith(".html", StringComparison.Ordinal)))
         {

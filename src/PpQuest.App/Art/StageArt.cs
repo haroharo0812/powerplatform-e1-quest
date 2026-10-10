@@ -48,6 +48,7 @@ public static partial class StageArt
         ["rh_match"] = RhMatch, ["rh_present"] = RhPresent, ["rh_answer"] = RhAnswer, ["rh_board"] = RhBoard, ["rh_reach"] = RhReach, ["rh_notice"] = RhNotice,
         ["rh_terms"] = RhTermsArt, ["rh_agree"] = RhAgree, ["rh_30days"] = Rh30Days, ["rh_word"] = RhWord, ["rh_pdf"] = RhPdf, ["rh_esign"] = RhESign,
         ["rh_change"] = RhChange, ["rh_count"] = RhCount, ["rh_tests"] = RhTests, ["rh_scale"] = RhScale, ["rh_kit"] = RhKit, ["rh_end"] = RhEnd,
+        ["rh_tiers"] = RhTiers, ["rh_keep"] = RhKeep, ["rh_forms"] = RhForms, ["rh_selected"] = RhSelected, ["rh_manual"] = RhManual, ["rh_steps"] = RhSteps,
     };
 
     public static bool Has(string scene) => Painters.ContainsKey(scene);

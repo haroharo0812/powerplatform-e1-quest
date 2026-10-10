@@ -261,9 +261,9 @@ public static class ShotTests
         var dir = Path.Combine(Path.GetTempPath(), "ppq_shots_" + Guid.NewGuid().ToString("N")[..8]);
         var n = Shots.Run(dir, Shared.Data, 1);
         var beats = StageCatalog.All.Sum(s => s.Beats.Count);
-        var lab = RehireLabScene.Tabs.Length + 1 + (RehireLabScene.EstimateViews.Length - 1);
+        var lab = RehireLabScene.Tabs.Length + 1 + (RehireLabScene.EstimateViews.Length - 1) + 2;
         Assert.Equal(3 + beats + 4 + WorkshopScene.Tabs.Length + lab, n);
-        Assert.Equal(115, n);
+        Assert.Equal(124, n);
         Assert.Equal(n, Directory.GetFiles(dir, "*.png").Length);
         Assert.False(Directory.Exists(Path.Combine(dir, "kit")), "撮影中にキットを書いてはいけない");
         Directory.Delete(dir, true);

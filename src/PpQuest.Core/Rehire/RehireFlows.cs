@@ -226,7 +226,7 @@ public static class RehireFlows
     {
         var map = new Dictionary<string, string>
         {
-            [Sp] = "sp", [Outlook] = "outlook", [Users] = "users", [Apps] = "canvas", [Appr] = "approvals", [Od] = "onedrive",
+            [Sp] = "sp", [Outlook] = "outlook", [Users] = "users", [Apps] = "canvas", [Appr] = "approvals", [Od] = "onedrive", ["Microsoft Forms"] = "forms",
         };
         return flows.SelectMany(f => f.Connectors).Distinct()
             .Select(c => (c, map.TryGetValue(c, out var id) ? E1Facts.Get(id).Tier : Tier.Unverified)).ToList();

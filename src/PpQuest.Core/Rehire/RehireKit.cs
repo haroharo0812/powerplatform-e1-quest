@@ -21,6 +21,7 @@ public static class RehireKit
         ("16_再雇用_契約書ひな形.html", RehireContract.Template, false),
         ("17_再雇用_移行と見積の資料.html", EstimateHtml(w), false),
         ("18_再雇用_テスト観点.csv", TestCsv(w), true),
+        ("19_再雇用_構成案の比較.html", PlansHtml(w), false),
     ];
 
     public static IReadOnlyList<string> Write(string dir, RehireWorld w)
@@ -377,6 +378,7 @@ public static class RehireKit
             sb.Append($"<tr><td>{H(g.Key)}</td><td class=\"num\">{g.Count()}</td><td>{H(g.First().Point)} → {H(g.First().Expect)}</td></tr>");
         sb.Append("</table><p>一覧は <code>18_再雇用_テスト観点.csv</code> にあります。</p>");
 
+        sb.Append("<p class=\"note\">作るものを減らして手作業で補う「標準」「ミニマム」の構成案は <code>19_再雇用_構成案の比較.html</code> にあります。見積が高くなりすぎる場合は、ミニマムから始めて段階的に足す進め方も選べます。</p>");
         sb.Append("<h2>9. 見積を頼むときに伝えること・確かめること</h2><ul>");
         foreach (var s in new[]
         {
@@ -401,6 +403,97 @@ public static class RehireKit
         })
             sb.Append($"<li>{A(u, t)}</li>");
         sb.Append("</ul></main></body></html>");
+        return sb.ToString();
+    }
+
+    public static string PlansHtml(RehireWorld w, int appsPerYear = 80)
+    {
+        var plans = RehirePlans.All(w, appsPerYear);
+        var sb = new StringBuilder(Head($"{RehireDesign.AppName} 構成案の比較 (推奨・標準・ミニマム)"));
+        sb.Append("<p>見積が高くなりすぎて導入そのものが見送られないよう、作るものを減らし、その分を働き方支援担当の手作業で補う構成案を並べました。開発を頼む範囲と、社内で手で回す範囲の分け方を決めるための資料です。</p>");
+        sb.Append($"<p class=\"note\">どの案でも<b>権限の守り方は変えません</b> (列単位の権限は無い → 写し・行の固有の権限・書き込みはフロー)。手作業に「人が権限を付ける」作業は入れません (付け忘れ・付け間違いがそのまま漏れになるため)。手作業の分数は目安の仮定で、年 {appsPerYear} 件の申請として数えています。金額・人日は入れていません。</p>");
+
+        sb.Append("<h2>1. 3 つの案</h2><table><tr><th>案</th><th>内容</th><th>守り方 (模型の漏れ)</th></tr>");
+        foreach (var p in plans)
+        {
+            var leaks = RehireSecurity.CheckAll(w, p.Security).Sum(r => r.Leaks.Count);
+            sb.Append($"<tr><td><b>{H(p.Name)}</b></td><td>{H(p.Summary)}</td><td class=\"{(leaks == 0 ? "ok" : "ng")}\">{H(RehireSecurity.DesignName(p.Security))}: 漏れ {leaks}</td></tr>");
+        }
+        sb.Append("</table>");
+
+        sb.Append("<h2>2. 作るものの個数</h2><table><tr><th>作るもの</th>");
+        foreach (var p in plans) sb.Append($"<th class=\"num\">{H(p.Name)}</th>");
+        sb.Append("</tr>");
+        foreach (var (item, unit, counts) in RehirePlans.Compare(w, appsPerYear))
+        {
+            sb.Append($"<tr><td>{H(item)}</td>");
+            foreach (var n in counts) sb.Append($"<td class=\"num\">{n} {H(unit)}</td>");
+            sb.Append("</tr>");
+        }
+        sb.Append("<tr><td><b>働き方支援担当の手作業 (年・目安)</b></td>");
+        foreach (var p in plans) sb.Append($"<td class=\"num\"><b>約 {p.ManualHoursPerYear:0} 時間</b></td>");
+        sb.Append("</tr></table>");
+
+        sb.Append("<h2>3. 要件ごとの満たし方</h2><table><tr><th>#</th><th>要件</th>");
+        foreach (var p in plans) sb.Append($"<th>{H(p.Name)}</th>");
+        sb.Append("</tr>");
+        foreach (var r in RehireEstimate.Requirements)
+        {
+            sb.Append($"<tr><td>{r.No}</td><td>{H(r.Text)}</td>");
+            foreach (var p in plans)
+            {
+                var pr = p.Requirements.First(x => x.No == r.No);
+                var cls = pr.Verdict switch { Verdict.Ok => "ok", Verdict.No => "ng", _ => "warn" };
+                sb.Append($"<td><span class=\"{cls}\">{H(RehireFacts.VerdictText(pr.Verdict))}</span><br>{H(pr.How)}</td>");
+            }
+            sb.Append("</tr>");
+        }
+        sb.Append("</table><p>どの案も「不可」になる要件はありません。標準・ミニマムの「代替で可」は、Forms・承認のメール・リストのビュー・手作業で同じ目的を満たすものです。</p>");
+
+        foreach (var p in plans.Where(p => p.Kind != PlanKind.Full))
+        {
+            sb.Append($"<h2>4-{(int)p.Kind}. {H(p.Name)}: 手作業</h2><table><tr><th>作業</th><th>やり方</th><th class=\"num\">1 回 (目安)</th><th class=\"num\">年の回数</th><th class=\"num\">年の時間</th><th>起きやすいこと</th><th>防ぎ方</th></tr>");
+            foreach (var m in p.Manual)
+                sb.Append($"<tr><td>{H(m.Name)}</td><td>{H(m.How)}</td><td class=\"num\">{m.Minutes:0} 分</td><td class=\"num\">{m.PerYear:0}</td><td class=\"num\">{m.HoursPerYear:0.0}</td><td>{H(m.Risk)}</td><td>{H(m.Guard)}</td></tr>");
+            sb.Append($"<tr><td colspan=\"4\"><b>合計</b></td><td class=\"num\"><b>{p.ManualHoursPerYear:0.0}</b></td><td colspan=\"2\"></td></tr></table>");
+            var extra = new List<string>();
+            if (p.Forms.Count > 0) extra.Add("Forms: " + string.Join("・", p.Forms));
+            if (p.Views.Count > 0) extra.Add("リストのビュー: " + string.Join(" / ", p.Views));
+            if (p.Screens.Count > 0) extra.Add("アプリの画面: " + string.Join("・", p.Screens.Select(id => RehireDesign.Screens.First(x => x.Id == id).Name)));
+            sb.Append($"<p>{H(string.Join("。", extra))}。</p><p>気をつけること:</p><ul>");
+            foreach (var r in p.Risks) sb.Append($"<li>{H(r)}</li>");
+            sb.Append("</ul>");
+        }
+
+        sb.Append("<h2>5. 標準・ミニマムのフロー</h2>");
+        foreach (var f in plans.Where(p => p.Kind != PlanKind.Full).SelectMany(p => p.Flows).DistinctBy(f => f.Id + f.Name))
+        {
+            var used = string.Join("・", plans.Where(p => p.Flows.Any(x => x.Id == f.Id && x.Name == f.Name)).Select(p => p.Name));
+            sb.Append($"<h3>{H(f.Name)} ({H(f.Kind)}) — {H(used)}</h3><p>{H(f.Trigger)}。{H(f.Purpose)}</p><table><tr><th>#</th><th>手順</th><th>コネクタ</th><th>内容</th></tr>");
+            var i = 1;
+            foreach (var st in f.Steps) sb.Append($"<tr><td>{i++}</td><td>{H(st.Name)}</td><td>{H(st.Connector)}</td><td>{H(st.Detail)}</td></tr>");
+            sb.Append("</table><ul>");
+            foreach (var pt in f.Points) sb.Append($"<li>{H(pt)}</li>");
+            sb.Append("</ul>");
+        }
+        var std = plans.All(p => RehireFlows.ConnectorTiers(p.Flows).All(c => c.Tier == Tier.Standard));
+        sb.Append($"<p>コネクタ: どの案も標準だけ ({(std ? "確認済み" : "要確認あり")})。Forms のコネクタは Power Automate だけで使えます。</p>");
+
+        sb.Append("<h2>6. 段階的に足す進め方</h2><p>リストの形と権限の設計は 3 案で共通です。ミニマムから始めても、標準・推奨へ足すときにリストを作り直す必要はありません (見積を段階ごとに分けて頼めます)。</p><table><tr><th>段階</th><th>足すもの</th></tr>");
+        foreach (var (step, add) in RehirePlans.Upgrade) sb.Append($"<tr><td>{H(step)}</td><td>{H(add)}</td></tr>");
+        sb.Append("</table>");
+
+        sb.Append("<h2>7. 判断の目安</h2><ul>");
+        foreach (var x in new[]
+        {
+            "見積がミニマムの範囲で収まるか → 収まるなら、まずミニマムで始めて運用を固める。",
+            "手作業の時間 (年) を、働き方支援担当の人数と繁忙期 (定年の到達が集まる時期) で受け止められるか。",
+            "希望者・受入部署に「アプリで状況を見たい」という要望がどれだけ強いか (強ければ推奨の画面を足す)。",
+            "契約書の手作業 (転記) の誤りを 2 人で確かめる体制が取れるか (取れなければ標準の契約書フローを足す)。",
+        })
+            sb.Append($"<li>{H(x)}</li>");
+        sb.Append($"</ul><h2>出典</h2><ul><li>{A(RehireFacts.SpConnector, "SharePoint connector (For a selected item)")}</li><li>{A(RehirePlans.FormsSource, "Microsoft Forms connector")}</li><li>{A(RehireFacts.Approvals, "Approvals connector")}</li><li>{A(RehireFacts.PermLevels, "Understanding permission levels in SharePoint")}</li><li>{A(E1Facts.PlansCsv, "ライセンスのサービスプラン一覧 (CSV)")}</li></ul>");
+        sb.Append("</main></body></html>");
         return sb.ToString();
     }
 

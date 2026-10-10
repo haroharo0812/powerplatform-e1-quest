@@ -72,7 +72,8 @@ public static class Shots
         for (var i = 0; i < RehireLabScene.Tabs.Length; i++)
         {
             lab.Tab = i;
-            lab.Select(i switch { 0 => 3, 1 => 3, 2 => 15, 4 => 4, _ => 0 });
+            if (i == 8) lab.PlanView = Core.Rehire.PlanKind.Minimum;
+            lab.Select(i switch { 0 => 3, 1 => 3, 2 => 15, 4 => 4, 8 => 1, _ => 0 });
             if (i == 1) lab.Design = Core.Rehire.SecurityDesign.Recommended;
             Shot($"96_rehire_{i}_{RehireLabScene.Tabs[i]}", lab);
             if (i == 1)
@@ -80,6 +81,16 @@ public static class Shots
                 lab.Design = Core.Rehire.SecurityDesign.UiOnly;
                 Shot($"96_rehire_{i}b_{RehireLabScene.Tabs[i]}_隠すだけ", lab);
                 lab.Design = Core.Rehire.SecurityDesign.Recommended;
+            }
+            if (i == 8)
+            {
+                foreach (var k in new[] { Core.Rehire.PlanKind.Standard, Core.Rehire.PlanKind.Full })
+                {
+                    lab.PlanView = k;
+                    lab.Select(1);
+                    Shot($"96_rehire_{i}{(k == Core.Rehire.PlanKind.Full ? "c" : "b")}_{RehireLabScene.Tabs[i]}_{Core.Rehire.RehirePlans.KindName(k).Split(' ')[0]}", lab);
+                }
+                lab.PlanView = Core.Rehire.PlanKind.Minimum;
             }
             if (i == 6)
                 for (var v = 1; v < RehireLabScene.EstimateViews.Length; v++)
