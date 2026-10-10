@@ -6,13 +6,13 @@ namespace PpQuest.App.Scenes;
 /// <summary>タイトル画面。</summary>
 public sealed class TitleScene : Scene
 {
-    private static readonly string[] Items = ["ぼうけんを はじめる", "工房 (シミュレーター)", "用語ずかん", "おわる"];
+    private static readonly string[] Items = ["ぼうけんを はじめる", "再雇用支援編 (11〜16)", "工房 (シミュレーター)", "再雇用支援の工房", "用語ずかん", "おわる"];
     private int _cursor;
 
     private static readonly string[] Rain =
     [
         "Filter", "LookUp", "Patch", "ForAll", "User()", "StartsWith", "Switch", "IfError", "App.Formulas", "ThisItem",
-        "SharePoint", "Approvals", "Teams", "Outlook", "Forms", "Planner", "OData", "trigger", "Apply to each", "Run()",
+        "SharePoint", "Approvals", "Outlook", "IsMatch", "Forms", "Planner", "OData", "trigger", "Apply to each", "Run()",
         "Delegation", "2,000", "E1", "Visible",
     ];
 
@@ -44,15 +44,15 @@ public sealed class TitleScene : Scene
         c.Sprite("robot", 24, 120, 4, false, "6c51");
         c.Sprite("app", 304, 128, 4);
 
-        c.Window(110, 76, 164, 72, Navy, White);
+        c.Window(110, 74, 164, 100, Navy, White);
         for (var i = 0; i < Items.Length; i++)
         {
-            var y = 84 + i * 15;
+            var y = 82 + i * 15;
             c.Text(Items[i], 132, y, i == _cursor ? Yellow : White);
             if (i == _cursor) Ui.Pointer(c, 120, y + 2, Time);
         }
 
-        var src = $"題材: 社内依頼ポータル (依頼 {Game.Data.Requests.Count:N0} 件のリストで試せます)";
+        var src = $"題材: 社内依頼ポータル (依頼 {Game.Data.Requests.Count:N0} 件) と 再雇用支援 (申請 {Game.Facts.Rehire.Applications.Count} 件)";
         c.TextCenter(src, 192, 192, White, FontSize.Small, true);
         c.TextCenter($"F1 操作説明   M 音 {(Game.Progress.Muted ? "OFF" : "ON")}   総得点 {Game.Progress.TotalScore:N0}", 192, 204, Silver, FontSize.Small, true);
     }
@@ -77,6 +77,9 @@ public sealed class TitleScene : Scene
             case Keys.L:
                 Game.Go(new WorkshopScene(Game, () => new TitleScene(Game)));
                 break;
+            case Keys.R:
+                Game.Go(new RehireLabScene(Game, () => new TitleScene(Game)));
+                break;
             case Keys.Escape:
                 Game.Exit();
                 break;
@@ -87,7 +90,7 @@ public sealed class TitleScene : Scene
     {
         for (var i = 0; i < Items.Length; i++)
         {
-            var iy = 84 + i * 15;
+            var iy = 82 + i * 15;
             if (x >= 116 && x <= 270 && y >= iy - 2 && y < iy + 13)
             {
                 _cursor = i;
@@ -106,9 +109,15 @@ public sealed class TitleScene : Scene
                 Game.Go(new MapScene(Game));
                 break;
             case 1:
-                Game.Go(new WorkshopScene(Game, () => new TitleScene(Game)));
+                Game.Go(new MapScene(Game, Core.Content.StageCatalog.RehireFirst));
                 break;
             case 2:
+                Game.Go(new WorkshopScene(Game, () => new TitleScene(Game)));
+                break;
+            case 3:
+                Game.Go(new RehireLabScene(Game, () => new TitleScene(Game)));
+                break;
+            case 4:
                 Game.Go(new GlossaryScene(Game, () => new TitleScene(Game)));
                 break;
             default:

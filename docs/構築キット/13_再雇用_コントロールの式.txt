@@ -1,0 +1,118 @@
+﻿// 再雇用支援ポータル: 画面ごとのコントロールの式 (コントロール名.プロパティ: 式)
+// アプリはリストを読むだけ。保存はフロー (○○.Run) を呼ぶ。
+
+// ===== App =====
+// App: 役割で最初の画面を変える
+App.StartScreen: If(IsHr, scrBoard, IsDept, scrCandidates, scrHome)
+// App: エラーを記録してから既定の帯を出す
+App.OnError: Trace("error: " & FirstError.Message); Error(FirstError)
+
+// ===== scrHome ホーム (対応待ち) (全員) =====
+// ギャラリー (縦): あなたの対応待ち (役割で中身が変わる)
+galInbox.Items: If(IsDept, DeptInbox, IsApplicant, MyTerms, OpenCases)
+// ボタン: まだ申請していない希望者にだけ出す
+btnToApply.Visible: IsApplicant && IsEmpty(MyApplications)
+
+// ===== scrApply 再雇用の申請 (希望者) =====
+// ドロップダウン: 規程パターンは選択式 (有効なものだけ)
+drpPattern.Items: ActivePatterns
+// テキスト入力: 社員番号は必須・6 桁。違えば枠を赤に
+txtEmpNo.BorderColor: If(EmpNoOk(txtEmpNo.Text), ColorValue("#8A8886"), ColorValue("#A4262C"))
+// テキストラベル: 形の誤りをその場で知らせる (照合はフローが行う)
+lblEmpNoErr.Visible: !EmpNoOk(txtEmpNo.Text)
+// スライダー: 週日数は選んだ規程パターンの範囲だけ
+sldDays.Min: drpPattern.Selected.週日数の下限
+// スライダー: 
+sldDays.Max: drpPattern.Selected.週日数の上限
+// ボタン: 必須がそろうまで押せない
+btnSubmit.DisplayMode: If(EmpNoOk(txtEmpNo.Text) && !IsBlank(drpPattern.Selected) && DaysOk(drpPattern.Selected.コード, sldDays.Value) && chkConsent.Value, DisplayMode.Edit, DisplayMode.Disabled)
+// ボタン: 保存はフロー (照合・重複の確認・権限の付与まで)。アプリは Patch しない
+btnSubmit.OnSelect: Set(varResult, 申請の受付.Run(txtEmpNo.Text, drpPattern.Selected.コード, drpJob.Selected.Value, drpSite.Selected.Value, sldDays.Value, txtSkills.Text, txtPr.Text, txtWage.Text, txtHealth.Text, txtFamily.Text)); If(varResult.ok = "true", Notify("申請を受け付けました", NotificationType.Success); Navigate(scrMyStatus), Notify(varResult.message, NotificationType.Error))
+
+// ===== scrMyStatus 自分の申請と条件 (希望者) =====
+// ギャラリー (縦): 自分の申請だけ (SharePoint の行の権限でも自分の行しか読めない)
+galMine.Items: MyApplications
+// ギャラリー (縦): 提示された条件の版の履歴
+galMyTerms.Items: Sort(Filter(雇用条件, 本人.Email = CurrentUserEmail), 版, SortOrder.Descending)
+// ギャラリー (縦): 自分の合意・否認の履歴
+galMyAgreements.Items: Filter(合意履歴, 調整ID = galMyTerms.Selected.調整ID)
+
+// ===== scrOpening 募集の登録 (受入部署) =====
+// ギャラリー (縦): 自部署の募集だけ
+galOpenings.Items: Sort(DeptOpenings, 受入開始日, SortOrder.Descending)
+// コンボボックス (複数選択): 受入れ可能な規程パターン
+cmbPatterns.Items: ActivePatterns
+// ボタン: 部署はフローが呼び出した人の部署で決める (画面で部署を選ばせない)
+btnRegister.OnSelect: Set(varResult, 募集の登録.Run(drpJob.Selected.Value, txtWork.Text, drpSite.Selected.Value, Concat(cmbPatterns.SelectedItems, コード, ","), sldMin.Value, sldMax.Value, txtSkillsNeed.Text, sldHead.Value, dteStart.SelectedDate)); Notify(varResult.message, If(varResult.ok = "true", NotificationType.Success, NotificationType.Error))
+
+// ===== scrCandidates 提示された候補と回答 (受入部署) =====
+// ギャラリー (縦): 写し (公開項目だけ) を見る。元の申請リストは部署からは読めない
+galCandidates.Items: DeptCandidates
+// テキストラベル (ギャラリー内): 氏名を公開していないときは「候補者 #番号」
+lblName.Text: ThisItem.表示名
+// ギャラリー (縦): その候補の調整の状態
+galCaseOfCandidate.Items: Filter(調整台帳, 申請ID = galCandidates.Selected.申請ID, 部署.Value = MyDept)
+// ボタン: 回答待ちのときだけ出す
+btnApprove.Visible: IsDept && galCaseOfCandidate.Selected.状態.Value = "部署回答待ち"
+// ボタン: 承認
+btnApprove.OnSelect: Set(varResult, 部署の回答.Run(galCaseOfCandidate.Selected.ID, "承認", txtComment.Text)); Notify(varResult.message, If(varResult.ok = "true", NotificationType.Success, NotificationType.Error))
+// ボタン: 否認は理由が必須
+btnReject.DisplayMode: If(Len(Trim(txtComment.Text)) > 0, DisplayMode.Edit, DisplayMode.Disabled)
+// ボタン: 否認
+btnReject.OnSelect: Set(varResult, 部署の回答.Run(galCaseOfCandidate.Selected.ID, "否認", txtComment.Text)); Notify(varResult.message, If(varResult.ok = "true", NotificationType.Success, NotificationType.Error))
+
+// ===== scrBoard 進捗ボード (働き方支援) =====
+// ギャラリー (縦): 止まっている順 (古い順)
+galBoard.Items: Sort(OpenCases, 最終更新, SortOrder.Ascending)
+// 四角形 (ギャラリー内): 状態の色
+recState.Fill: StateColor(ThisItem.状態.Value)
+// テキストラベル (ギャラリー内): 止まっている日数
+lblStale.Text: StaleLabel(DateValue(Text(ThisItem.最終更新)))
+// ギャラリー (縦): 5 日以上止まっている調整 (働きかけの候補)
+galStalled.Items: StalledCases
+// ギャラリー (縦): 申請から 7 日たって未提示のもの
+galUnpresented.Items: Filter(再雇用申請, 状態.Value = "受付", 申請日 < DateAdd(Today(), -7))
+
+// ===== scrApplications 申請の一覧と詳細 (働き方支援) =====
+// ギャラリー (縦): 検索は StartsWith (委任のため)
+galApps.Items: If(IsBlank(txtFind.Text), Sort(再雇用申請, 申請日, SortOrder.Descending), Filter(再雇用申請, StartsWith(氏名, txtFind.Text) || StartsWith(社員番号, txtFind.Text)))
+// ギャラリー (縦): その申請の経過
+galAudit.Items: Sort(Filter(監査ログ, 申請ID = galApps.Selected.ID), 日時, SortOrder.Descending)
+
+// ===== scrMatching マッチング (働き方支援) =====
+// ギャラリー (縦): 募集中の募集 (数十件の想定)
+galOpen.Items: Filter(部署募集, 募集状態.Value = "募集中")
+// ギャラリー (縦): 手元に取った募集に点数を足す (AddColumns はギャラリーの中身に対して使う)
+galScore.Items: Sort(AddColumns(Filter(galOpen.AllItems, galApps.Selected.規程パターン.Value in 受入れ可能なパターン), 点数, If(職種.Value = galApps.Selected.希望職種.Value, 30, 0) + If(勤務地.Value = galApps.Selected.希望勤務地.Value, 25, 0) + If(galApps.Selected.希望勤務日数 >= 週日数の下限 && galApps.Selected.希望勤務日数 <= 週日数の上限, 20, 0)), 点数, SortOrder.Descending)
+// ボタン: 写しの作成・権限の付与・部署への通知はフロー
+btnPresent.OnSelect: Set(varResult, 部署へ提示.Run(galApps.Selected.ID, galScore.Selected.ID)); Notify(varResult.message, If(varResult.ok = "true", NotificationType.Success, NotificationType.Error))
+
+// ===== scrVisibility 公開項目の設定 (働き方支援) =====
+// ギャラリー (縦): 項目ごとの公開の設定
+galFields.Items: Sort(Filter(公開項目設定, 対象の申請 = 0), 項目, SortOrder.Ascending)
+// トグル (ギャラリー内): 機微は理由がないと公開できない。変更はフロー「公開項目の再反映」が写しに反映
+tglPublish.OnChange: If(ThisItem.区分.Value = "機微" && Self.Value && IsBlank(txtReason.Text), Notify("機微の項目を公開するには理由が必要です", NotificationType.Error); Reset(Self), Patch(公開項目設定, ThisItem, {部署に公開: Self.Value, 理由: txtReason.Text}))
+
+// ===== scrTerms 雇用条件と合意 (働き方支援) =====
+// ギャラリー (縦): 条件の版の履歴 (消さない)
+galVersions.Items: Sort(Filter(雇用条件, 調整ID = galBoard.Selected.ID), 版, SortOrder.Descending)
+// ギャラリー (縦): 本人の合意・支援担当の承認の履歴
+galAgreements.Items: Sort(Filter(合意履歴, 調整ID = galBoard.Selected.ID), 日時, SortOrder.Descending)
+// ボタン: 条件を提示すると、本人に承認の依頼が届く
+btnOffer.OnSelect: Set(varResult, 条件の提示と合意.Run(galBoard.Selected.ID, sldTermDays.Value, sldHours.Value, Value(txtWageOffer.Text), sldMonths.Value, txtWorkOffer.Text, drpSiteOffer.Selected.Value, dteStartOffer.SelectedDate)); Notify(varResult.message, If(varResult.ok = "true", NotificationType.Success, NotificationType.Error))
+
+// ===== scrContact 働きかけ (働き方支援) =====
+// ラジオ: 宛先の区分
+rdoTo.Items: ["本人", "受入部署"]
+// ボタン: 共有メールボックスから送り、連絡履歴に残す
+btnSend.OnSelect: Set(varResult, 働きかけの送信.Run(galBoard.Selected.ID, rdoTo.Selected.Value, drpKind.Selected.Value, txtMessage.Text)); Notify(varResult.message, If(varResult.ok = "true", NotificationType.Success, NotificationType.Error))
+// ギャラリー (縦): その調整への連絡の履歴
+galContacts.Items: Sort(Filter(連絡履歴, 調整ID = galBoard.Selected.ID), 日時, SortOrder.Descending)
+
+// ===== scrHistory 経過の記録 (働き方支援) =====
+// ギャラリー (縦): 直近 30 日の記録
+galLog.Items: Sort(Filter(監査ログ, 日時 >= DateAdd(Today(), -30)), 日時, SortOrder.Descending)
+
+// ===== scrMaster 規程パターン・役割の管理 (働き方支援) =====
+// ギャラリー (縦): 受入部署の担当者と働き方支援担当
+galRoles.Items: Sort(再雇用役割, 氏名, SortOrder.Ascending)

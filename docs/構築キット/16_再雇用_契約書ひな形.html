@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>再雇用契約書 {{氏名}}</title>
+<style>
+body{font-family:"Yu Mincho","MS Mincho",serif;margin:40px;line-height:1.9;color:#000}
+h1{text-align:center;font-size:22px;letter-spacing:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0}
+th,td{border:1px solid #000;padding:6px 8px;text-align:left;vertical-align:top}
+th{width:28%;background:#f2f2f2}
+.sign{margin-top:48px;display:flex;justify-content:space-between}
+.small{font-size:12px;color:#333}
+</style></head><body>
+<h1>再雇用契約書</h1>
+<p>{{会社名}} (以下「会社」という) と {{氏名}} (以下「本人」という) は、定年後の再雇用について、次のとおり契約を結ぶ。</p>
+<table>
+<tr><th>社員番号</th><td>{{社員番号}}</td></tr>
+<tr><th>適用する規程パターン</th><td>{{規程パターン}}</td></tr>
+<tr><th>契約期間</th><td>{{開始日}} から {{終了日}} まで ({{契約期間}} か月)</td></tr>
+<tr><th>就業の場所</th><td>{{勤務地}}</td></tr>
+<tr><th>所属・業務の内容</th><td>{{所属}} / {{業務内容}}</td></tr>
+<tr><th>勤務日数・時間</th><td>週 {{週日数}} 日、1 日 {{時間}} 時間</td></tr>
+<tr><th>賃金</th><td>月額 {{月額}} 円 ({{賃金の形}})</td></tr>
+<tr><th>契約の更新</th><td>更新することがある。更新の上限は {{上限年齢}} 歳に達する日の属する月の末日まで</td></tr>
+<tr><th>条件の版</th><td>第 {{版}} 版 (合意日 {{合意日}}・承認日 {{承認日}})</td></tr>
+</table>
+<p class="small">この契約書に定めのない事項は、就業規則および再雇用規程による。</p>
+<div class="sign"><div>会社: {{会社名}}<br>代表者 _______________ 印</div><div>本人: {{氏名}}<br>_______________ 印</div></div>
+<p class="small">作成日 {{作成日}} / 調整 #{{調整ID}} / この書面は再雇用支援ポータルのフローが作成しました。</p>
+</body></html>

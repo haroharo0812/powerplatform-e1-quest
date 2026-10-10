@@ -142,10 +142,20 @@ public static class SceneTests
     }
 
     [Test]
-    public static void マップは10ステージで鍵のかかった所には入れない()
+    public static void マップは2章16ステージで鍵のかかった所には入れない()
     {
         using var game = TestGame.Create();
         Assert.Equal(10, MapScene.Nodes.Length);
+        Assert.Equal(StageCatalog.All.Count, MapScene.StageCount);
+        var r = new MapScene(game, StageCatalog.RehireFirst);
+        game.Go(r, fade: false);
+        Assert.Equal(1, r.Chapter);
+        r.Key(Keys.PageUp);
+        Assert.Equal(0, r.Chapter);
+        r.Key(Keys.PageDown);
+        Assert.Equal(StageCatalog.RehireFirst, r.Selected);
+        r.Key(Keys.Enter);
+        Assert.True(game.Current is StageScene, "再雇用支援編の最初は最初から入れる");
         var m = new MapScene(game, 5);
         game.Go(m, fade: false);
         m.Key(Keys.Enter);
@@ -168,8 +178,10 @@ public static class SceneTests
             Assert.Equal(expected, game.Current.GetType());
         }
         Pick(0, typeof(MapScene));
-        Pick(1, typeof(WorkshopScene));
-        Pick(2, typeof(GlossaryScene));
+        Pick(1, typeof(MapScene));
+        Pick(2, typeof(WorkshopScene));
+        Pick(3, typeof(RehireLabScene));
+        Pick(4, typeof(GlossaryScene));
     }
 
     [Test]
@@ -249,8 +261,9 @@ public static class ShotTests
         var dir = Path.Combine(Path.GetTempPath(), "ppq_shots_" + Guid.NewGuid().ToString("N")[..8]);
         var n = Shots.Run(dir, Shared.Data, 1);
         var beats = StageCatalog.All.Sum(s => s.Beats.Count);
-        Assert.Equal(2 + beats + 4 + WorkshopScene.Tabs.Length, n);
-        Assert.Equal(66, n);
+        var lab = RehireLabScene.Tabs.Length + 1 + (RehireLabScene.EstimateViews.Length - 1);
+        Assert.Equal(3 + beats + 4 + WorkshopScene.Tabs.Length + lab, n);
+        Assert.Equal(115, n);
         Assert.Equal(n, Directory.GetFiles(dir, "*.png").Length);
         Assert.False(Directory.Exists(Path.Combine(dir, "kit")), "撮影中にキットを書いてはいけない");
         Directory.Delete(dir, true);

@@ -17,11 +17,12 @@ internal static class Shared
 public static class CatalogTests
 {
     [Test]
-    public static void ステージは1から10まで連番()
+    public static void ステージは1から16まで連番()
     {
-        Assert.Equal(10, StageCatalog.All.Count);
-        for (var i = 0; i < 10; i++) Assert.Equal(i + 1, StageCatalog.All[i].No);
-        Assert.Equal(55, StageCatalog.All.Sum(s => s.Beats.Count));
+        Assert.Equal(16, StageCatalog.All.Count);
+        for (var i = 0; i < 16; i++) Assert.Equal(i + 1, StageCatalog.All[i].No);
+        Assert.Equal(55, StageCatalog.All.Where(s => s.No <= 10).Sum(s => s.Beats.Count));
+        Assert.Equal(36, StageCatalog.All.Where(s => s.No >= StageCatalog.RehireFirst).Sum(s => s.Beats.Count));
     }
 
     [Test]
@@ -30,7 +31,8 @@ public static class CatalogTests
         var phases = StageCatalog.All.Select(s => (int)s.Phase).ToList();
         for (var i = 1; i < phases.Count; i++) Assert.True(phases[i] >= phases[i - 1], $"STAGE {i + 1}");
         Assert.Equal(Phase.License, StageCatalog.All[0].Phase);
-        Assert.Equal(Phase.Ops, StageCatalog.All[^1].Phase);
+        Assert.Equal(Phase.Ops, StageCatalog.Get(10).Phase);
+        Assert.True(StageCatalog.All.Where(s => s.No >= StageCatalog.RehireFirst).All(s => s.Phase == Phase.Rehire), "11 以降は再雇用支援編");
     }
 
     [Test]
@@ -409,13 +411,15 @@ public static class KitTests
     {
         var dir = Path.Combine(Path.GetTempPath(), "ppq_kit_" + Guid.NewGuid().ToString("N")[..8]);
         var files = KitWriter.Write(dir, Shared.Data);
-        Assert.Equal(5, files.Count);
+        Assert.Equal(13, files.Count);
         foreach (var f in files) Assert.True(new FileInfo(f).Length > 500, f);
-        var html = File.ReadAllText(files.First(f => f.EndsWith(".html", StringComparison.Ordinal)));
-        Assert.True(html.Contains("target=\"_blank\" rel=\"noopener\""), "外部リンクは新しいタブで");
-        var hrefs = System.Text.RegularExpressions.Regex.Matches(html, "<a href=").Count;
-        var blank = System.Text.RegularExpressions.Regex.Matches(html, "target=\"_blank\"").Count;
-        Assert.Equal(hrefs, blank);
+        foreach (var h in files.Where(f => f.EndsWith(".html", StringComparison.Ordinal)))
+        {
+            var html = File.ReadAllText(h);
+            var hrefs = System.Text.RegularExpressions.Regex.Matches(html, "<a href=").Count;
+            var blank = System.Text.RegularExpressions.Regex.Matches(html, "target=\"_blank\" rel=\"noopener\"").Count;
+            Assert.Equal(hrefs, blank, Path.GetFileName(h) + ": 外部リンクは新しいタブで");
+        }
         var md = File.ReadAllText(files.First(f => f.EndsWith(".md", StringComparison.Ordinal)));
         Assert.True(md.Contains("## 依頼の承認"));
         Directory.Delete(dir, true);
@@ -453,6 +457,8 @@ public static class ProgressTests
         Assert.False(p.IsUnlocked(2));
         p.Record(1, 300, 2);
         Assert.True(p.IsUnlocked(2));
+        Assert.True(p.IsUnlocked(StageCatalog.RehireFirst), "再雇用支援編は最初から選べる");
+        Assert.False(p.IsUnlocked(StageCatalog.RehireFirst + 1));
     }
 
     [Test]

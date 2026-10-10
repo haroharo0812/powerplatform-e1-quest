@@ -1,0 +1,24 @@
+﻿// ===== ログインした人と役割 (再雇用役割リストに載っていない人は希望者) =====
+CurrentUserEmail = Lower(User().Email);
+MyRole = Coalesce(LookUp(再雇用役割, メール = CurrentUserEmail).役割.Value, "希望者");
+MyDept = LookUp(再雇用役割, メール = CurrentUserEmail).部署.Value;
+IsHr = MyRole = "働き方支援";
+IsDept = MyRole = "受入部署";
+IsApplicant = MyRole = "希望者";
+
+// ===== 一覧 (どれも委任できる形。SharePoint の権限で、そもそも読める行しか返らない) =====
+ActivePatterns = Sort(Filter(規程パターン, 有効 = true), コード, SortOrder.Ascending);
+MyApplications = Filter(再雇用申請, 申請者.Email = CurrentUserEmail);
+MyTerms = Filter(雇用条件, 本人.Email = CurrentUserEmail, 最新 = true);
+DeptOpenings = Filter(部署募集, 部署.Value = MyDept);
+DeptCandidates = Filter(部署向け申請情報, 公開先部署.Value = MyDept);
+DeptInbox = Filter(調整台帳, 部署.Value = MyDept, 状態.Value = "部署回答待ち");
+OpenCases = Filter(調整台帳, 完了 = false);
+StalledCases = Filter(調整台帳, 完了 = false, 最終更新 < DateAdd(Now(), -5));
+HiddenFields = Filter(公開項目設定, 部署に公開 = false, 対象の申請 = 0);
+
+// ===== 利用者定義関数 =====
+EmpNoOk(s: Text): Boolean = IsMatch(s, "^[0-9]{6}$");
+DaysOk(code: Text, d: Number): Boolean = With({p: LookUp(規程パターン, コード = code)}, !IsBlank(p) && d >= p.週日数の下限 && d <= p.週日数の上限);
+StateColor(s: Text): Color = Switch(s, "部署回答待ち", ColorValue("#CA5010"), "本人確認中", ColorValue("#8764B8"), "最終確認中", ColorValue("#0F6CBD"), "成約", ColorValue("#107C10"), "契約書発行済", ColorValue("#107C10"), "部署否認", ColorValue("#A4262C"), ColorValue("#616161"));
+StaleLabel(d: Date): Text = If(DateDiff(d, Today()) >= 5, "止まって " & DateDiff(d, Today()) & " 日", "");

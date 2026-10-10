@@ -43,6 +43,7 @@ public static class Shots
 
         Shot("00_title", new TitleScene(game));
         Shot("01_map", new MapScene(game, 6), 0.5);
+        Shot("02_map_rehire", new MapScene(game, 13), 0.5);
         foreach (var stage in StageCatalog.All)
             for (var b = 0; b < stage.Beats.Count; b++)
             {
@@ -66,6 +67,27 @@ public static class Shots
             shop.Tab = i;
             shop.Select(i == 1 ? 1 : i == 2 ? 6 : 0);
             Shot($"95_shop_{i}_{WorkshopScene.Tabs[i]}", shop);
+        }
+        var lab = new RehireLabScene(game, () => new TitleScene(game), offline: true);
+        for (var i = 0; i < RehireLabScene.Tabs.Length; i++)
+        {
+            lab.Tab = i;
+            lab.Select(i switch { 0 => 3, 1 => 3, 2 => 15, 4 => 4, _ => 0 });
+            if (i == 1) lab.Design = Core.Rehire.SecurityDesign.Recommended;
+            Shot($"96_rehire_{i}_{RehireLabScene.Tabs[i]}", lab);
+            if (i == 1)
+            {
+                lab.Design = Core.Rehire.SecurityDesign.UiOnly;
+                Shot($"96_rehire_{i}b_{RehireLabScene.Tabs[i]}_隠すだけ", lab);
+                lab.Design = Core.Rehire.SecurityDesign.Recommended;
+            }
+            if (i == 6)
+                for (var v = 1; v < RehireLabScene.EstimateViews.Length; v++)
+                {
+                    lab.EstimateView = v;
+                    lab.Select(0);
+                    Shot($"96_rehire_{i}{(char)('a' + v)}_{RehireLabScene.EstimateViews[v]}", lab);
+                }
         }
         return n;
     }

@@ -63,6 +63,8 @@ public static class KitWriter
             ("05_構築手順書.html", GuideHtml(d), false),
         };
         var paths = new List<string>();
+        // 再雇用支援シナリオのキット (11〜18) も同じフォルダに書く
+        foreach (var f in Rehire.RehireKit.Files(Rehire.RehireData.Build())) files.Add(f);
         foreach (var (name, text, bom) in files)
         {
             var p = Path.Combine(dir, name);

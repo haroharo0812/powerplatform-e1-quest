@@ -33,8 +33,8 @@ public sealed class GameProgress
         return r;
     }
 
-    /// <summary>1 面は最初から、それ以降は前の面をクリアすると選べる。</summary>
-    public bool IsUnlocked(int stageNo) => stageNo <= 1 || Of(stageNo - 1).Cleared;
+    /// <summary>1 面と再雇用支援編の最初 (11 面) は最初から、それ以降は前の面をクリアすると選べる。</summary>
+    public bool IsUnlocked(int stageNo) => stageNo <= 1 || stageNo == Content.StageCatalog.RehireFirst || Of(stageNo - 1).Cleared;
 
     public int TotalScore => Stages.Values.Sum(s => s.BestScore);
 

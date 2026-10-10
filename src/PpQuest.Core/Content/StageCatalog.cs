@@ -1,19 +1,22 @@
 namespace PpQuest.Core.Content;
 
 /// <summary>
-/// 全 10 ステージの台本 (Power Platform・E1 編)。Scene はアニメーションの種類 (App 側の StageArt が描く)。
+/// ステージ 1〜10 の台本 (11〜16 の再雇用支援編は StageCatalog.Rehire.cs) (Power Platform・E1 編)。Scene はアニメーションの種類 (App 側の StageArt が描く)。
 /// 台詞は 1 コマ 3 行 (全角 29 文字 × 3 行) に収まる長さ。
 /// 事実は 2026-10-10 に調べた Microsoft の一次情報 (Learn・ライセンスのサービスプラン一覧) にもとづく。
 /// {key} はこのゲームのシミュレーターで題材のデータを計算した値 (実テナントの実測ではない)。
 /// </summary>
-public static class StageCatalog
+public static partial class StageCatalog
 {
     public const string Pico = "ピコ";
     public const string Sp = "SharePoint";
     public const string Apps = "Power Apps";
     public const string Flow = "Power Automate";
 
-    public static IReadOnlyList<Stage> All { get; } = Build();
+    public static IReadOnlyList<Stage> All { get; } = [.. Build(), .. RehireStages()];
+
+    /// <summary>再雇用支援編の最初のステージ (前の編をクリアしていなくても選べる)。</summary>
+    public const int RehireFirst = 11;
 
     public static Stage Get(int no) => All.First(s => s.No == no);
 

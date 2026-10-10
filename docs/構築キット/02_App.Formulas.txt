@@ -1,25 +1,25 @@
-﻿// ===== テーマ (設定リストから読む。無ければ既定の色) =====
-ThemePrimary = ColorValue(Coalesce(LookUp(設定, キー = "主色").値, "#0F6CBD"));
-ThemeAccent = ColorValue(Coalesce(LookUp(設定, キー = "強調色").値, "#C239B3"));
-ThemeBg = ColorValue(Coalesce(LookUp(設定, キー = "背景色").値, "#F5F5F5"));
-AppTitle = Coalesce(LookUp(設定, キー = "アプリ名").値, "社内依頼ポータル");
-
-// ===== ログインした人と役割 (権限リストのメール列はインデックス付き) =====
-CurrentUserEmail = Lower(User().Email);
-CurrentRole = Coalesce(LookUp(権限, メール = CurrentUserEmail).役割.Value, "一般");
-CurrentDept = LookUp(権限, メール = CurrentUserEmail).部署.Value;
-IsApprover = CurrentRole = "承認者" || CurrentRole = "管理者";
-IsAdmin = CurrentRole = "管理者";
-
-// ===== 一覧 (どれも SharePoint に委任できる形。直近 30 日に絞る) =====
-Since = DateAdd(Today(), -30);
-VisibleRequests = Switch(CurrentRole,
-    "管理者", Filter(依頼, 登録日時 >= Since),
-    "承認者", Filter(依頼, 部署.Value = CurrentDept, 登録日時 >= Since),
-    "担当者", Filter(依頼, 担当者.Email = CurrentUserEmail, 登録日時 >= Since),
-    Filter(依頼, 依頼者.Email = CurrentUserEmail, 登録日時 >= Since));
-
-// ===== 利用者定義関数 =====
-StatusColor(s: Text): Color = Switch(s, "受付", ColorValue("#0F6CBD"), "対応中", ColorValue("#CA5010"), "承認待ち", ColorValue("#8764B8"), "完了", ColorValue("#107C10"), ColorValue("#A4262C"));
-DueLabel(d: Date): Text = If(IsBlank(d), "", d < Today(), "期限切れ", DateDiff(Today(), d) & " 日後");
+﻿// ===== テーマ (設定リストから読む。無ければ既定の色) =====
+ThemePrimary = ColorValue(Coalesce(LookUp(設定, キー = "主色").値, "#0F6CBD"));
+ThemeAccent = ColorValue(Coalesce(LookUp(設定, キー = "強調色").値, "#C239B3"));
+ThemeBg = ColorValue(Coalesce(LookUp(設定, キー = "背景色").値, "#F5F5F5"));
+AppTitle = Coalesce(LookUp(設定, キー = "アプリ名").値, "社内依頼ポータル");
+
+// ===== ログインした人と役割 (権限リストのメール列はインデックス付き) =====
+CurrentUserEmail = Lower(User().Email);
+CurrentRole = Coalesce(LookUp(権限, メール = CurrentUserEmail).役割.Value, "一般");
+CurrentDept = LookUp(権限, メール = CurrentUserEmail).部署.Value;
+IsApprover = CurrentRole = "承認者" || CurrentRole = "管理者";
+IsAdmin = CurrentRole = "管理者";
+
+// ===== 一覧 (どれも SharePoint に委任できる形。直近 30 日に絞る) =====
+Since = DateAdd(Today(), -30);
+VisibleRequests = Switch(CurrentRole,
+    "管理者", Filter(依頼, 登録日時 >= Since),
+    "承認者", Filter(依頼, 部署.Value = CurrentDept, 登録日時 >= Since),
+    "担当者", Filter(依頼, 担当者.Email = CurrentUserEmail, 登録日時 >= Since),
+    Filter(依頼, 依頼者.Email = CurrentUserEmail, 登録日時 >= Since));
+
+// ===== 利用者定義関数 =====
+StatusColor(s: Text): Color = Switch(s, "受付", ColorValue("#0F6CBD"), "対応中", ColorValue("#CA5010"), "承認待ち", ColorValue("#8764B8"), "完了", ColorValue("#107C10"), ColorValue("#A4262C"));
+DueLabel(d: Date): Text = If(IsBlank(d), "", d < Today(), "期限切れ", DateDiff(Today(), d) & " 日後");
 CanEdit(r: Text): Boolean = IsAdmin || r = CurrentUserEmail;

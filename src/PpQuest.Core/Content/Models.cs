@@ -33,6 +33,9 @@ public enum Phase
     Security,
     Flow,
     Ops,
+
+    /// <summary>再雇用支援編 (ステージ 11〜)。</summary>
+    Rehire,
 }
 
 public static class PhaseText
@@ -44,6 +47,7 @@ public static class PhaseText
         Phase.App => "アプリ",
         Phase.Security => "権限",
         Phase.Flow => "フロー",
-        _ => "運用",
+        Phase.Ops => "運用",
+        _ => "再雇用",
     };
 }

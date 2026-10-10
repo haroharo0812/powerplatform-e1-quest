@@ -1,6 +1,7 @@
 using PpQuest.Core.Fx;
 using PpQuest.Core.Kit;
 using PpQuest.Core.Knowledge;
+using PpQuest.Core.Rehire;
 using PpQuest.Core.Sim;
 
 namespace PpQuest.Core.Content;
@@ -15,11 +16,15 @@ public sealed class SimFacts
     public IReadOnlyList<FlowDesign> Flows { get; }
     public IReadOnlyList<RoleView> Views { get; }
 
+    /// <summary>再雇用支援編の模型 (申請 48 件・募集 14 件)。</summary>
+    public RehireWorld Rehire { get; }
+
     public SimFacts(SampleData data)
     {
         Data = data;
         Flows = FlowSim.Build(data);
         Views = data.Users.Select(u => RoleSim.View(data, u)).ToList();
+        Rehire = RehireData.Build();
     }
 
     private IReadOnlyDictionary<string, string>? _cache;
@@ -86,7 +91,42 @@ public sealed class SimFacts
         d["done.count"] = N(Data.Requests.Items.Count(r => ((ChoiceValue)r["状態"]!).Value == "完了"));
         d["count.ppr"] = counter.PprPerRun.ToString();
         d["approve.ppr"] = Flows.First(f => f.Id == "approve").PprPerRun.ToString();
+        AddRehire(d);
         d["remind.owners"] = Flows.First(f => f.Id == "remind").Steps.First(s => s.Name.StartsWith("Apply", StringComparison.Ordinal)).Repeat.ToString();
         return d;
+    }
+
+    private void AddRehire(Dictionary<string, string> d)
+    {
+        var w = Rehire;
+        d["rh.reqs"] = RehireEstimate.Requirements.Count.ToString();
+        d["rh.lists"] = RehireSchema.Lists.Count.ToString();
+        d["rh.libs"] = RehireSchema.Libraries.Count.ToString();
+        d["rh.screens"] = RehireDesign.Screens.Count.ToString();
+        var flows = RehireFlows.Build(w);
+        d["rh.flows"] = flows.Count.ToString();
+        d["rh.apps"] = w.Applications.Count.ToString();
+        d["rh.sens"] = RehireSchema.Fields.Count(f => f.Sens == Sensitivity.Sensitive).ToString();
+        var probe = RehireData.Build();
+        var inputs = RehireData.InputCases(probe);
+        d["rh.input.count"] = inputs.Count.ToString();
+        d["rh.input.ok"] = inputs.Count(c => probe.Validate(c.Caller, c.Values).Ok).ToString();
+        foreach (var (key, design) in new[] { ("ui", SecurityDesign.UiOnly), ("creator", SecurityDesign.CreatorOnly), ("version", SecurityDesign.ProjectionWithVersions), ("rec", SecurityDesign.Recommended) })
+            d["rh.leak." + key] = N(RehireSecurity.CheckAll(w, design).Sum(r => r.Leaks.Count));
+        var board = w.Board();
+        d["rh.board.dept"] = board.Count(p => p.Status == "部署回答待ち").ToString();
+        d["rh.board.self"] = board.Count(p => p.Status == "本人回答待ち").ToString();
+        d["rh.board.none"] = board.Count(p => p.Status == "未提示").ToString();
+        d["rh.contacts"] = w.Contacts.Count.ToString();
+        d["rh.notices"] = N(w.Notices.Count);
+        d["rh.mailleak"] = RehireChecks.SensitiveMails(w).Count.ToString();
+        d["rh.agreements"] = w.Agreements.Count.ToString();
+        d["rh.keys"] = RehireContract.Keys.Count.ToString();
+        d["rh.deliver"] = RehireEstimate.Deliverables(w).Count.ToString();
+        var lint = RehireEstimate.Lint();
+        d["rh.formulas"] = lint.Count.ToString();
+        d["rh.formulas.ok"] = lint.Count(l => l.Ok).ToString();
+        d["rh.tests"] = N(RehireEstimate.TestPoints(w).Count);
+        d["rh.years"] = RehireSecurity.YearsToLimit(w, 80).ToString("0");
     }
 }

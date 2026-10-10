@@ -26,7 +26,8 @@ public static class Ui
         Phase.App => Pink,
         Phase.Security => Yellow,
         Phase.Flow => Sky,
-        _ => Lavender,
+        Phase.Ops => Lavender,
+        _ => Peach,
     };
     /// <summary>下の会話窓。typed 文字まで表示する。全部出たら ▼ を点滅させる。</summary>
     public static void Dialog(PixelCanvas c, string speaker, string text, int typed, double time, bool showArrow = true, int frame = White)
@@ -92,8 +93,8 @@ public static class Ui
             "↑ ↓ … 選ぶ (メニュー・クイズ)",
             "A … 自動再生 ON / OFF",
             "Esc … マップ・タイトルへもどる",
-            "G … 用語ずかん   L … 工房 (シミュレーター)",
-            "M … 音 ON / OFF",
+            "G … 用語ずかん   L … 工房   R … 再雇用の工房",
+            "PgUp / PgDn … マップの章を切替   M … 音",
             "+ / - … 文字の速さ",
             "F11 … 全画面   F12 … 画面を保存",
             "F1 … この説明を閉じる",

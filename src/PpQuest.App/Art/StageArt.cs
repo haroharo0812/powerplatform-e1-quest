@@ -41,6 +41,13 @@ public static partial class StageArt
         ["rl_role"] = RlRole, ["rl_ui"] = RlUi, ["rl_preview"] = RlPreview, ["rl_hole"] = RlHole, ["rl_item"] = RlItem, ["rl_groups"] = RlGroups,
         ["fl_trigger"] = FlTrigger, ["fl_approval"] = FlApproval, ["fl_odata"] = FlOdata, ["fl_paging"] = FlPaging, ["fl_ppr"] = FlPpr, ["fl_perm"] = FlPerm,
         ["op_forms"] = OpForms, ["op_teams"] = OpTeams, ["op_share"] = OpShare, ["op_owner"] = OpOwner, ["op_kit"] = OpKit, ["op_end"] = OpEnd,
+        // 再雇用支援編 (StageArt.S11.cs)
+        ["rh_intro"] = RhIntro, ["rh_roles"] = RhRoles, ["rh_reqs"] = RhReqs, ["rh_parts"] = RhParts, ["rh_teams"] = RhTeams, ["rh_write"] = RhWrite,
+        ["rh_apply"] = RhApply, ["rh_empno"] = RhEmpNo, ["rh_check"] = RhCheck, ["rh_inputs"] = RhInputs, ["rh_opening"] = RhOpening, ["rh_runonly"] = RhRunOnly,
+        ["rh_nocol"] = RhNoCol, ["rh_projection"] = RhProjection, ["rh_visibility"] = RhVisibility, ["rh_own"] = RhOwn, ["rh_leak"] = RhLeak, ["rh_version"] = RhVersion,
+        ["rh_match"] = RhMatch, ["rh_present"] = RhPresent, ["rh_answer"] = RhAnswer, ["rh_board"] = RhBoard, ["rh_reach"] = RhReach, ["rh_notice"] = RhNotice,
+        ["rh_terms"] = RhTermsArt, ["rh_agree"] = RhAgree, ["rh_30days"] = Rh30Days, ["rh_word"] = RhWord, ["rh_pdf"] = RhPdf, ["rh_esign"] = RhESign,
+        ["rh_change"] = RhChange, ["rh_count"] = RhCount, ["rh_tests"] = RhTests, ["rh_scale"] = RhScale, ["rh_kit"] = RhKit, ["rh_end"] = RhEnd,
     };
 
     public static bool Has(string scene) => Painters.ContainsKey(scene);
