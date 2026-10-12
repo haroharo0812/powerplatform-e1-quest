@@ -1,5 +1,6 @@
 // Power Apps と Forms の違い — 今後の変更のしやすさと、働き方支援担当が仕様を統制しやすいか
 const { make, THEME } = require("./deck_common");
+const { SRC } = require("./deck_perm");
 const { applyTheme } = require(process.env.SKILL_DIR + "/scripts/apply_theme.js");
 const OUT = process.argv[2] || "deck4.pptx";
 
@@ -44,12 +45,12 @@ const OUT = process.argv[2] || "deck4.pptx";
   {
     const s = content("ひと目で: 最初の手軽さと、あとからの統制のしやすさ", "図解");
     twoCols(s, 1.25, 4.6);
-    const fl = [["rocket", OK, "最初は早く安く作れる", "フォームを作るだけ。画面の作り込みが要らない"],
-      ["edit", OK, "文言は自分ですぐ直せる", "説明・質問の言い回しはその場で直せる"],
+    const fl = [["rocket", OK, "作るものが少ない", "Power Apps の画面は 0。入力は Forms 2 つ"],
+      ["mail", MID, "本人・部署はメールと承認で答える", "状況を画面で見る場所は無い"],
       ["warn", NG, "仕様が 3 か所に分かれる", "質問は Forms、選択肢は Forms とリスト、細かい確認はフロー"]];
     const pl = [["gear", MID, "最初は作る手間がかかる", "画面と式を作る (ベンダーの作業が増える)"],
       ["list", OK, "選択肢・規程はリスト 1 か所", "規程パターンの行を足すと画面に出る"],
-      ["history", OK, "発行するまで出ない・戻せる", "直しても発行前に確かめられ、前の版に戻せる"]];
+      ["history", OK, "発行するまで出ない・戻せる", "保存しても利用者には出ない。6 か月以内の版に戻せる"]];
     [[fl, 0.65], [pl, 7.0]].forEach(([items, x]) => items.forEach(([k, c, h, d], i) => {
       const y = 2.15 + i * 1.2;
       icon(s, k, x, y, 0.62, c);
@@ -57,13 +58,13 @@ const OUT = process.argv[2] || "deck4.pptx";
       T(s, d, { x: x + 0.8, y: y + 0.35, w: 4.9, h: 0.5, fontSize: 12, color: HEX.dk1 });
     }));
     box(s, 0.45, 6.05, 12.45, 0.85, HEX.lt2);
-    T(s, "変わりやすいもの (規程パターン・選択肢・文言・部署に見せる項目) をリストに出しておくと、働き方支援担当がリストで統制できる。リストを画面に直接つなげられるのは Power Apps だけ", { x: 0.65, y: 6.05, w: 12.1, h: 0.85, fontSize: 13, bold: true, color: C.accent1, valign: "middle" });
+    T(s, "変わりやすいもの (規程パターン・選択肢・文言・部署に見せる項目) をリストに出しておくと、働き方支援担当がリストで統制できる。Power Apps の画面はそのリストを読む", { x: 0.65, y: 6.05, w: 12.1, h: 0.85, fontSize: 13, bold: true, color: C.accent1, valign: "middle" });
   }
   // 2b. 作るものの数
   {
     const s = content("作るものの数 (画面の数)", "図解");
     const rows = [["app", P, "Power Apps の画面", "0", "3"], ["forms", F, "Forms", "2", "0"], ["list", TOOL.list, "リストのビュー (働き方支援)", "5", "なし"], ["pa", TOOL.pa, "Power Automate のフロー", "8", "10"],
-      ["list", TOOL.list, "SharePoint リスト + ライブラリ", "12+3", "12+3"], ["shield", NG, "行ごとの権限を付けるリスト", "1", "7"], ["clock", R.hr, "働き方支援担当の手作業 (年・目安)", "約 54 時間", "約 37 時間"]];
+      ["list", TOOL.list, "SharePoint リスト + ライブラリ", "12+3", "12+3"], ["shield", NG, "行ごとの権限を付けるリスト", "1", "7"]];
     T(s, "Forms 版", { x: 6.6, y: 1.2, w: 2.9, h: 0.45, fontSize: 16, bold: true, color: F, align: "center" });
     T(s, "Power Apps 版", { x: 9.7, y: 1.2, w: 3.1, h: 0.45, fontSize: 16, bold: true, color: P, align: "center" });
     rows.forEach(([k, c, n, f, a], i) => {
@@ -74,7 +75,7 @@ const OUT = process.argv[2] || "deck4.pptx";
       T(s, f, { x: 6.6, y, w: 2.9, h: 0.6, fontSize: 18, bold: true, color: F, align: "center", valign: "middle" });
       T(s, a, { x: 9.7, y, w: 3.1, h: 0.6, fontSize: 18, bold: true, color: P, align: "center", valign: "middle" });
     });
-    T(s, "Power Apps 版: 画面 3 つで本人・部署が状況を見られ、手作業が減る。行の権限を付けるリストは増える (付けるのは自動)", { x: 0.45, y: 6.6, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent1 });
+    T(s, "Power Apps 版: 画面 3 つで本人・部署が状況を見られる。行の権限を付けるリストは増える (付けるのは Power Automate)", { x: 0.45, y: 6.6, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent1 });
   }
   // 3. 仕様がどこにあるか
   {
@@ -126,25 +127,21 @@ const OUT = process.argv[2] || "deck4.pptx";
     [["w", "規程パターンのリストに行を足す"], ["+", "画面のドロップダウンとスライダーの範囲に自動で出る"]],
     "直す場所: 2〜3 か所 (ずれると気づきにくい)", "直す場所: 1 か所 (働き方支援担当だけで済む)");
   changeSlide("変更の例 2: 申請の項目を 1 つ足す (例: 通勤の手段)",
-    [["w", "Forms に質問を足す (すぐ公開される)"], ["a", "リストに列を足す"], ["a", "フローで、新しい質問の答えを列に入れる"], ["!", "質問だけ先に足すと、答えがリストに入らず捨てられる", true]],
-    [["a", "リストに列を足す"], ["a", "画面に入力欄を置く (Power Apps Studio)"], ["a", "フローで受け取る値を足す"], ["+", "発行するまで利用者には出ないので、順番を守れる"]],
-    "管理者の作業が要る。質問の追加だけが先走る危険", "管理者の作業が要る。全部そろえてから発行できる");
+    [["w", "Forms に質問を足す"], ["a", "リストに列を足す"], ["a", "フローで、新しい質問の答えを列に入れる"], ["!", "フローを直す前に届いた答えは、リストに入らない", true]],
+    [["a", "リストに列を足す"], ["a", "画面に入力欄を置く (Power Apps Studio)"], ["a", "フローで受け取る値を足す"], ["+", "保存しても利用者に出ず、発行したときに出る"]],
+    "管理者の作業が要る。3 か所をそろえる順番に注意", "管理者の作業が要る。全部そろえてから発行できる");
   changeSlide("変更の例 3: 説明文・言い回しを直す",
-    [["w", "Forms の説明・質問の文をその場で直す"], ["!", "保存した時点で、回答中の人にも変わって出る", true]],
+    [["w", "Forms の説明・質問の文を直す (所有者の働き方支援担当)"]],
     [["w", "文言を設定のリストに出しておけば、リストを直すだけ"], ["a", "リストに出していない文は Studio で直して発行する"]],
     "いちばん手軽 (働き方支援担当だけで済む)", "設計しだい: 文言をリストに出しておくと手軽");
-  changeSlide("変更の例 4: 入力の決まりを厳しくする (例: 週の日数)",
-    [["w", "Forms でできるのは「必須」「数値かどうか」まで"], ["a", "規程ごとの範囲・6 桁はフローで後から確かめる"], ["!", "合わないと「照合エラー」→ 本人に後から連絡", true]],
-    [["w", "規程パターンのリストの範囲を直す"], ["+", "画面のスライダーがその範囲しか選べなくなる (その場で)"]],
-    "間違いは出した後に分かる (手戻りが出る)", "間違いはその場で防げる (手戻りが少ない)");
   // 8. 統制 1
   {
-    const s = content("統制 1: 誰が変えられるか・変えたらすぐ出るか", "図解");
+    const s = content("統制: 誰が変えられるか・その人に何が見えるか", "図解");
     twoCols(s, 1.25, 4.95);
     const rows = [
-      [["link", F, "共同作業のリンクを持つ人は編集できる"], ["key", P, "編集できるのは共同所有者として登録した人だけ"]],
-      [["warn", NG, "保存した瞬間に、公開中のフォームが変わる"], ["ok", OK, "保存しても発行するまで利用者には出ない"]],
-      [["edit", MID, "対策: 所有者を働き方支援のグループにし、共同作業のリンクを配らない"], ["edit", MID, "対策: 共同所有者は働き方支援担当と管理者だけにする"]],
+      [["key", F, "編集できるのは所有者と共同作成者"], ["key", P, "編集できるのは所有者と共同所有者"]],
+      [["warn", NG, "共同作成者は、質問だけでなく回答データも見て編集できる"], ["ok", OK, "アプリを共有しても、リストの中身はリストの権限で決まる"]],
+      [["edit", MID, "対策: 共同作成者は付けず、所有者は働き方支援担当"], ["edit", MID, "対策: 共同所有者は働き方支援担当と管理者だけにする"]],
     ];
     rows.forEach(([l, r], i) => {
       const y = 2.15 + i * 1.25;
@@ -153,48 +150,30 @@ const OUT = process.argv[2] || "deck4.pptx";
         T(s, t, { x: x + 0.8, y, w: 4.85, h: 0.9, fontSize: 14, valign: "middle", bold: c === NG, color: c === NG ? NG : HEX.dk1 });
       });
     });
-    T(s, "どちらも、フローとリストの権限 (誰が何を見られるか) は別に守られる。ここで比べているのは「入力欄の仕様」を誰が変えられるか", { x: 0.45, y: 6.4, w: 12.45, h: 0.5, fontSize: 12, bold: true, color: C.accent1 });
+    T(s, "Forms の回答も人事の情報。Forms 版では「回答を見られる人」を所有者だけにしておくことが、権限の守りの一部になる", { x: 0.45, y: 6.4, w: 12.45, h: 0.5, fontSize: 12, bold: true, color: C.accent1 });
   }
-  // 9. 統制 2
+  // 9. Power Apps の出し方
   {
-    const s = content("統制 2: 前の形に戻せるか・記録が残るか", "図解");
-    twoCols(s, 1.25, 4.95);
-    const fl = [["undo", NG, "前の形に戻す機能は、公式の説明が見つからない (要確認)"], ["warn", NG, "質問を消すと、その質問の回答の集計も消えることがある"], ["edit", MID, "対策: 大きく変える前にフォームを複製しておく"]];
-    const pl = [["history", OK, "アプリの版の履歴から戻せる (6 か月以内)"], ["key", MID, "戻せるのは所有者。戻した後に発行が要る"], ["edit", MID, "対策: 大きく変える前に版の名前を控える"]];
-    [[fl, 0.7], [pl, 7.05]].forEach(([items, x]) => items.forEach(([k, c, t], i) => {
-      const y = 2.15 + i * 1.25;
-      icon(s, k, x, y, 0.6, c);
-      T(s, t, { x: x + 0.8, y, w: 4.85, h: 0.9, fontSize: 14, valign: "middle", bold: c === NG, color: c === NG ? NG : HEX.dk1 });
-    }));
-    box(s, 0.45, 6.35, 12.45, 0.55, HEX.lt2);
-    icon(s, "list", 0.6, 6.4, 0.45, TOOL.list);
-    T(s, "どちらでも、リストに入った値は SharePoint の版の履歴と監査ログで追える", { x: 1.2, y: 6.35, w: 11.6, h: 0.55, fontSize: 12.5, bold: true, color: C.accent1, valign: "middle" });
-  }
-  // 10. 壊れ方
-  {
-    const s = content("統制 3: 変更でどう壊れるか・いつ気づけるか", "図解");
-    const lanes = [[F, "forms", "Forms", [["edit", "質問を作り直す・消す"], ["pa", "フローがその質問を見失う"], ["list", "リストに値が入らない"], ["warn", "気づくのは後 (空の申請)"]]],
-      [P, "app", "Power Apps", [["edit", "リストの列の名前を変える"], ["app", "画面の式が赤くなる"], ["ok", "発行の前に気づいて直す"], ["history", "だめなら前の版に戻す"]]]];
-    lanes.forEach(([c, k, n, st], i) => {
-      const y = 1.45 + i * 2.55;
-      box(s, 0.45, y, 12.45, 2.25, i ? "F7EEF5" : "F3F7F4");
-      icon(s, k, 0.7, y + 0.75, 0.75, c);
-      T(s, n, { x: 0.45, y: y + 1.55, w: 1.25, h: 0.35, fontSize: 13, bold: true, align: "center", color: c });
-      st.forEach(([ik, t], j) => {
-        const x = 2.0 + j * 2.75;
-        const bad = ik === "warn", good = ik === "ok";
-        box(s, x, y + 0.5, 2.4, 1.3, "FFFFFF", { line: bad ? NG : good ? OK : "C9D6D9", lw: bad || good ? 2 : 1, shadow: true });
-        icon(s, ik, x + 0.9, y + 0.6, 0.55, bad ? NG : good ? OK : j === 1 ? (i ? P : TOOL.pa) : TOOL.list);
-        T(s, t, { x: x + 0.1, y: y + 1.2, w: 2.2, h: 0.55, fontSize: 12, bold: true, align: "center", color: bad ? NG : good ? OK : HEX.dk1 });
-        if (j < 3) arrow(s, x + 2.4, y + 1.15, x + 2.75, y + 1.15);
-      });
+    const s = content("Power Apps の変更の出し方: 保存・発行・版", "図解");
+    const st = [["edit", P, "直して保存", "保存しても、利用者の見るものは変わらない"], ["check", MID, "確かめる", "利用者に出る前に、働き方支援担当と動きを確かめる"], ["play", OK, "発行", "共有した人に出る (開き直したときから)"], ["undo", P, "だめなら戻す", "6 か月以内の版を選び、もう一度発行する (所有者)"]];
+    st.forEach(([k, c, h, d], i) => {
+      const x = 0.45 + i * 3.15;
+      box(s, x, 1.5, 2.85, 2.6, "FFFFFF", { line: c, lw: 1.5, shadow: true });
+      num(s, x + 0.15, 1.62, i + 1, c, 0.36);
+      icon(s, k, x + 1.05, 1.7, 0.75, c);
+      T(s, h, { x: x + 0.15, y: 2.6, w: 2.55, h: 0.45, fontSize: 16, bold: true, align: "center", color: c });
+      T(s, d, { x: x + 0.15, y: 3.1, w: 2.55, h: 0.9, fontSize: 12, align: "center" });
+      if (i < 3) arrow(s, x + 2.85, 2.8, x + 3.15, 2.8);
     });
-    T(s, "どちらでも、フローを直すのは管理者。Power Apps は「画面で先に気づける」分だけ、変更の事故が起きにくい", { x: 0.45, y: 6.5, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent1 });
+    box(s, 0.45, 4.5, 12.45, 1.6, HEX.lt2);
+    icon(s, "history", 0.65, 4.75, 0.65, P);
+    T(s, "保存するたびに版の履歴に残り、今利用者が使っている版には「Live」と付く。どの版をいつ発行したかを働き方支援担当と管理者で控えておけば、仕様の変更を追える", { x: 1.5, y: 4.5, w: 11.3, h: 1.6, fontSize: 14, valign: "middle" });
+    T(s, "書き込みと権限 (誰が何を見られるか) は、どちらの版でもリストとフローで守る。ここは「入力の画面」の変え方の話", { x: 0.45, y: 6.4, w: 12.45, h: 0.5, fontSize: 12, bold: true, color: C.accent1 });
   }
   // 10b. 権限の確実性
   {
     const s = content("権限の確実性はどちらも同じ — 違うのは自動で付ける量", "図解");
-    const common = [["site", "3 段で守る", "サイト・リストは最初に 1 回 (管理者)、行はそのつど自動 (Power Automate)"], ["shield", "新しい行は、まず働き方支援担当にしか見えない", "途中で止まっても本人・部署には見えないまま"], ["ban", "人が手で行の権限を付けない", "「共有」ボタンも使わせない (所有者だけが共有できる設定)"], ["check", "リストを直接開いて確かめる", "役割ごとの確認用アカウントと、月 1 回の点検"]];
+    const common = [["site", "3 段で守る", "サイト・リストは最初に 1 回 (管理者)、行はそのつど自動 (Power Automate)"], ["shield", "新しい行は、まず働き方支援担当にしか見えない", "途中で止まっても本人・部署には見えないまま"], ["ban", "人が手で行の権限を付けない", "「共有」も使わない (共有すると、その行の継承が切れる)"], ["check", "リストを直接開いて確かめる", "役割ごとの確認用アカウントと、定期の点検"]];
     box(s, 0.45, 1.25, 6.2, 5.2, HEX.lt2);
     T(s, "どちらも同じ", { x: 0.7, y: 1.35, w: 5.7, h: 0.45, fontSize: 16, bold: true, color: C.accent1 });
     common.forEach(([k, h, d], i) => {
@@ -213,14 +192,14 @@ const OUT = process.argv[2] || "deck4.pptx";
       lists.forEach((l, i) => { icon(s, "list", x + 0.2, 2.38 + i * 0.42, 0.32, TOOL.list); T(s, l, { x: x + 0.6, y: 2.36 + i * 0.42, w: 2.2, h: 0.36, fontSize: 11.5, bold: true, valign: "middle" }); });
       T(s, note, { x: x + 0.15, y: 5.4, w: 2.6, h: 0.95, fontSize: 11 });
     });
-    T(s, "Power Apps 版は権限を付ける場面が多いので、テストと点検で確かめる行が増える (付ける作業は自動なので、手間は増えない)", { x: 0.45, y: 6.6, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent2 });
+    T(s, "Power Apps 版は権限を付ける場面が多いので、テストと点検で確かめる行が増える (付けるのは Power Automate)", { x: 0.45, y: 6.6, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent2 });
   }
   // 11. 観点ごとのまとめ (図)
   {
     const s = content("観点ごとの比べ", "図解");
     const marks = { "◎": [OK, "とても向く"], "○": ["3E8E85", "向く"], "△": [MID, "手間・注意が要る"] };
-    const rows = [["最初に作る手間・費用", "◎", "△", "Forms は質問を並べるだけ"], ["説明文・言い回しの変更", "◎", "○", "Power Apps は文言をリストに出せば手軽"], ["規程パターン・選択肢の変更", "△", "◎", "Forms はリストと 2 か所"], ["申請の項目の追加", "○", "△", "どちらも管理者の作業が要る"],
-      ["入力の決まり (範囲・桁)", "△", "◎", "Forms は出した後に分かる"], ["勝手に変えられない", "△", "◎", "Power Apps は発行まで出ない"], ["前の形に戻す", "△", "○", "Power Apps は版の履歴 6 か月"], ["本人・部署に状況を見せる", "△", "◎", "Forms はメールと承認だけ"], ["見えてはいけないものを見せない", "◎", "◎", "どちらも SharePoint の権限で守る (同じ)"], ["権限の設定と点検の量", "◎", "○", "Power Apps は行の権限のリストが 7 (自動)"]];
+    const rows = [["最初に作る手間・費用", "◎", "△", "Forms 版は画面を作らない"], ["説明文・言い回しの変更", "◎", "○", "Power Apps は文言をリストに出せば手軽"], ["規程パターン・選択肢の変更", "△", "◎", "Forms 版はリストと 2 か所"], ["申請の項目の追加", "○", "○", "どちらも管理者の作業。Power Apps は発行で出す時を選べる"],
+      ["入力の決まり (範囲・桁)", "△", "◎", "Forms 版はフローで後から照合"], ["編集できる人に見える範囲", "△", "◎", "Forms の共同作成者は回答も見られる"], ["本人・部署に状況を見せる", "△", "◎", "Forms 版はメールと承認だけ"], ["見えてはいけないものを見せない", "◎", "◎", "どちらも SharePoint の権限で守る (同じ)"], ["権限の設定と点検の量", "◎", "○", "Power Apps 版は行の権限のリストが 7"]];
     T(s, "Forms", { x: 5.0, y: 1.2, w: 1.6, h: 0.4, fontSize: 15, bold: true, color: F, align: "center" });
     T(s, "Power Apps", { x: 6.75, y: 1.2, w: 1.8, h: 0.4, fontSize: 15, bold: true, color: P, align: "center" });
     rows.forEach(([n, f, p, d], i) => {
@@ -273,30 +252,15 @@ const OUT = process.argv[2] || "deck4.pptx";
       ["最初に作る手間", "フォームを作るだけ。画面の作り込みが要らない", "画面と式を作る。ベンダーの作業が増える"],
       ["働き方支援担当が自分で直せる範囲", "質問の文・説明・選択肢 (ただし選択肢はリストと 2 か所)", "リストに出した選択肢・規程・文言・公開項目 (1 か所)"],
       ["管理者が要る変更", "項目の追加 (リスト・フロー)・入力の決まり (フロー)", "項目の追加 (リスト・画面・フロー)・画面の並び"],
-      ["入力の間違い", "必須・数値まで。規程ごとの範囲や 6 桁はフローで後から", "その場で防げる (規程の範囲・6 桁・必須)"],
-      ["変更の出方", "保存した時点で公開中のフォームに出る", "発行するまで利用者に出ない"],
-      ["編集できる人", "所有者と、共同作業のリンクを持つ人", "所有者と共同所有者"],
-      ["前の形に戻す", "公式の手順は見つからない (要確認)。複製で備える", "版の履歴から戻せる (6 か月以内・所有者・戻した後に発行)"],
+      ["入力の間違い", "社員番号・規程の範囲はフローで後から照合 (合わなければ照合エラー)", "画面でその場で防ぐ (規程の範囲・6 桁・必須)"],
+      ["編集できる人", "所有者と共同作成者 (共同作成者は回答データも見られる)", "所有者と共同所有者 (中身はリストの権限で決まる)"],
+      ["変更の出し方", "-", "保存しても出ず、発行で出る。6 か月以内の版に戻せる"],
       ["本人・部署が状況を見る", "メールと承認の依頼だけ", "アプリの画面で見られる"],
       ["権限の守り方", "同じ (写し・行の権限・書き込みは Power Automate)", "同じ (行の権限を付けるリストは増える)"],
       ["行の権限を自動で付けるリスト", "1 (写し)", "7 (申請・募集・写し・調整台帳・雇用条件・合意履歴・契約書)"],
     ], { x: 0.45, y: 1.2, w: 12.45, colW: [3.0, 4.7, 4.75], fs: 12, hfs: 12 });
   }
-  {
-    const s = content("出典と、確かめきれなかったこと", "詳しい内容");
-    T(s, [
-      { text: "Restore a canvas app to a previous version (Microsoft Learn): 版の履歴から戻せるのは 6 か月以内の版、所有者だけ、戻した版は発行が要る", options: { bullet: true, breakLine: true, hyperlink: { url: "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/restore-an-app" } } },
-      { text: "Microsoft Forms connector (Microsoft Learn): Forms のコネクタは標準で、Power Automate だけで使える", options: { bullet: true, breakLine: true, hyperlink: { url: "https://learn.microsoft.com/en-us/connectors/microsoftforms/" } } },
-      { text: "Connect to SharePoint from a canvas app (Microsoft Learn): 委任とデータ行の上限 (500 / 最大 2,000)", options: { bullet: true, hyperlink: { url: "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-sharepoint-online" } } },
-    ], { x: 0.45, y: 1.3, w: 12.45, h: 2.4, fontSize: 13, paraSpaceAfter: 10 });
-    box(s, 0.45, 4.0, 12.45, 2.8, "FBE9E0");
-    T(s, "確かめきれなかったこと (検証用の環境で確かめる)", { x: 0.65, y: 4.1, w: 12, h: 0.4, fontSize: 14, bold: true, color: C.accent2 });
-    T(s, [
-      { text: "Forms に前の形へ戻す機能が無いこと (Microsoft の公式の説明が見つからなかった。コミュニティの回答では「版の管理は無い」とされている)", options: { bullet: true, breakLine: true } },
-      { text: "Forms で質問を消したときに、その質問の回答の集計がどうなるか", options: { bullet: true, breakLine: true } },
-      { text: "共同作業のリンクの範囲 (組織内の誰でも編集できるか) と、グループのフォームでの扱い", options: { bullet: true } },
-    ], { x: 0.65, y: 4.55, w: 12.05, h: 2.15, fontSize: 13, paraSpaceAfter: 6 });
-  }
+  H.sources(["formscollab", "forms", "formsflow", "pashare", "publish", "restore", "deleg", "perm", "share", "v2"].map((k) => SRC[k]), "詳しい内容");
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);

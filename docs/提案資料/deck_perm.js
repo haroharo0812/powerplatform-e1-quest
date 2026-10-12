@@ -6,7 +6,7 @@ const V = {
     rowListNames: ["写し (部署向け申請情報)"],
     auto: [
       ["申請が入った", "再雇用申請", "行の権限は付けない (リストごと働き方支援だけ)", "hr"],
-      ["部署へ提示した", "写し", "提示先の部署のグループに「閲覧 (版の表示なし)」", "dept"],
+      ["部署へ提示した", "写し", "提示先の部署のグループに「閲覧」(写しのリストは版を残さない)", "dept"],
       ["部署が否認した・取下げた", "写し", "写しの行を消す → 部署から見えなくなる", "ban"],
       ["公開項目を変えた", "写し", "写しを消して、公開してよい項目だけで作り直す", "ban"],
     ],
@@ -19,7 +19,7 @@ const V = {
     auto: [
       ["申請が入った", "再雇用申請", "本人に「閲覧」", "app"],
       ["募集が入った", "部署募集", "自部署のグループに「閲覧」", "dept"],
-      ["部署へ提示した", "写し・調整台帳", "提示先の部署のグループに「閲覧」(写しは版の表示なし)", "dept"],
+      ["部署へ提示した", "写し・調整台帳", "提示先の部署のグループに「閲覧」(写しのリストは版を残さない)", "dept"],
       ["条件を提示した・回答した", "雇用条件・合意履歴", "本人に「閲覧」", "app"],
       ["契約書ができた", "契約書", "本人に「閲覧」", "app"],
       ["部署が否認した・取下げた", "写し・調整台帳", "写しを消し、調整台帳から部署の閲覧を外す", "ban"],
@@ -27,6 +27,32 @@ const V = {
     ],
     expect: [["希望者 A", "A の申請・条件・契約書だけ"], ["希望者 B", "A のものは見えない"], ["受入部署 X", "X の募集と、X に提示された候補だけ"], ["受入部署 Y", "X のものは見えない"], ["働き方支援", "すべて"]],
   },
+};
+
+// 出典 (2026-10-12 に公式文書で確かめた事実だけ)
+const SRC = {
+  perm: ["Understanding permission levels in SharePoint", "https://learn.microsoft.com/en-us/sharepoint/understanding-permission-levels", "権限はサイト・リスト・行 (アイテム) で付ける。「閲覧」は見るだけで「アクセス許可の管理」を含まない。共有すると、その行の継承が自動で切れる"],
+  break: ["Lists and list items REST API reference (breakroleinheritance)", "https://learn.microsoft.com/en-us/previous-versions/office/developer/sharepoint-rest-reference/dn531433(v=office.15)", "行の継承を切るとき、今の権限を写すか (copyroleassignments) を選べる"],
+  ver: ["Enable and configure versioning for a list or library", "https://support.microsoft.com/en-us/office/enable-and-configure-versioning-for-a-list-or-library-1555d642-23ee-446a-990a-bcab618c7a37", "リストの版の設定で、編集のたびに版を作らない設定にできる"],
+  spo: ["Set-SPOSite (-DisableSharingForNonOwners)", "https://learn.microsoft.com/en-us/powershell/module/microsoft.online.sharepoint.powershell/set-sposite", "所有者以外がサイトに新しい人を招待できないようにする"],
+  share: ["Share a cloud flow", "https://learn.microsoft.com/en-us/power-automate/create-team-flows", "手動のきっかけ・選んだアイテムで動くフローは「実行のみのユーザー」(グループも可) を決められる。「実行する人が指定」の接続は、実行した人として動く"],
+  listflow: ["Manage owners and users in your Microsoft list flows", "https://learn.microsoft.com/en-us/sharepoint/dev/business-apps/power-automate/guidance/manage-list-flows", "「選択したアイテムに対して」のフローは実行のみのユーザーで動かせる。動かす人はそのリストの「編集」が要る"],
+  o365u: ["Office 365 Users connector", "https://learn.microsoft.com/en-us/connectors/office365users/", "標準コネクタ。Get my profile (V2) は今のユーザーのプロフィールを返す"],
+  spcon: ["SharePoint connector", "https://learn.microsoft.com/en-us/connectors/sharepointonline/", "標準コネクタ。「選択したアイテムに対して」のきっかけがある。リストの「自動化」に出るのは既定の環境のフロー"],
+  forms: ["Choose who can fill out a form or quiz", "https://support.microsoft.com/en-US/Forms/choose-who-can-fill-out-a-form-or-quiz", "「組織内のユーザーのみ」にすると「名前を記録」が選べる。控えのメールは名前の記録が前提"],
+  formsflow: ["Common ways to use a form in a flow", "https://learn.microsoft.com/en-us/power-automate/forms/popular-scenarios", "Forms の「応答の詳細を取得する」で回答者のメール (Responders' Email) を使える"],
+  formscollab: ["Share a form or quiz to collaborate", "https://support.microsoft.com/en-US/Forms/share-a-form-or-quiz-to-collaborate", "共同作成者は、質問と回答データの両方を見て編集できる"],
+  convert: ["Convert a file to another format (Microsoft Graph)", "https://learn.microsoft.com/en-us/graph/api/driveitem-get-content-format", "html・docx などを PDF に変換できる。変換できるのは 2MB まで (OneDrive for Business コネクタの「ファイルの変換」)"],
+  word: ["Word Online (Business) connector", "https://learn.microsoft.com/en-us/connectors/wordonlinebusiness/", "Word のひな形への差し込みはプレミアム (E1 では使えない)"],
+  esign: ["SharePoint eSignature overview", "https://learn.microsoft.com/en-us/microsoft-365/syntex/esignature-overview", "従量課金 (Azure のサブスクリプション) の別契約"],
+  limits: ["Requests limits and allocations", "https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations", "Microsoft 365 のライセンスの要求の上限は 1 人 24 時間 6,000"],
+  pnp: ["Add-PnPListItem (PnP PowerShell)", "https://pnp.github.io/powershell/cmdlets/Add-PnPListItem.html", "リストに行を足す。-Batch でまとめて送れる"],
+  pashare: ["Share a canvas app with your organization", "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/share-app", "アプリを共有しても、データ (リスト) の権限は別に要る。共同所有者はアプリを編集できる"],
+  publish: ["Save and publish canvas apps", "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/save-publish-app", "保存しても利用者の見るものは変わらない。発行すると共有した人に出る"],
+  restore: ["Restore a canvas app to a previous version", "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/restore-an-app", "6 か月以内の版に戻せる (所有者。戻した版は発行が要る)"],
+  deleg: ["Connect to SharePoint from a canvas app", "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-sharepoint-online", "委任できない式は先頭の 500 件 (最大 2,000 件) だけで計算する"],
+  paflow: ["Use Power Automate pane (Power Apps)", "https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/working-with-flows", "Power Apps からフローに渡す値は通信で見え、横取りされうる"],
+  v2: ["Known issues with Power Apps V2 trigger", "https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-automate/flow-creation/known-issues-power-apps-v2-trigger", "Power Apps (V2) のきっかけは、所有者の接続と実行する人の接続の両方に対応"],
 };
 
 function add(ctx, v, section) {
@@ -57,8 +83,8 @@ function add(ctx, v, section) {
   out.layers = () => {
     const s = content("権限は 3 段で守る — 誰が設定するか", section);
     const L = [
-      ["site", "サイト", "再雇用支援専用のサイト。全社員をメンバーにしない。共有は「所有者だけ」にする", "最初に 1 回", "管理者", R.admin, 10.2],
-      ["layers", "リスト", v === "apps" ? "リストごとの継承を切り、働き方支援グループだけに付ける (選択肢のリストだけ全員が閲覧)" : "リストごとの継承を切り、働き方支援グループだけに付ける", "最初に 1 回 (スクリプト)", "管理者", R.admin, 8.6],
+      ["site", "サイト", "再雇用支援専用のサイト。全社員をメンバーにしない。所有者以外がサイトに人を招待できないようにする", "最初に 1 回", "管理者", R.admin, 10.2],
+      ["layers", "リスト", v === "apps" ? "リストごとに継承を切り、働き方支援グループだけに付ける (選択肢のリストだけ全員が閲覧)。写しのリストは版を残さない" : "リストごとに継承を切り、働き方支援グループだけに付ける (行を選んでフローを動かすリストは「編集」)。写しのリストは版を残さない", "最初に 1 回 (スクリプト)", "管理者", R.admin, 8.6],
       ["shield", "行", v === "apps" ? "本人の行は本人に、自部署の行・提示した写しは部署のグループに、行ごとに足す" : "提示した写しの行だけ、提示先の部署のグループに足す", "そのつど自動", "Power Automate", TOOL.pa, 7.0],
     ];
     L.forEach(([k, n, desc, when, who, c, w], i) => {
@@ -72,7 +98,7 @@ function add(ctx, v, section) {
     });
     box(s, 0.45, 6.2, 12.45, 0.7, "FDECEA");
     icon(s, "ban", 0.6, 6.29, 0.52, NG);
-    T(s, "人が手で行ごとの権限を付ける・外すことはしない (付け忘れ・付け間違いがそのまま「見えてはいけないものが見える」になる)", { x: 1.25, y: 6.2, w: 11.55, h: 0.7, fontSize: 13, bold: true, color: NG, valign: "middle" });
+    T(s, "希望者・部署に付けるのは「閲覧」だけ (権限を変える「アクセス許可の管理」を含まない)。人が手で行の権限を付ける・外すこともしない", { x: 1.25, y: 6.2, w: 11.55, h: 0.7, fontSize: 13, bold: true, color: NG, valign: "middle" });
   };
 
   // ---- 自動で付く権限のしくみ
@@ -111,15 +137,15 @@ function add(ctx, v, section) {
     const cols = [
       ["最初に 1 回 (構築のとき)", R.admin, "admin", "管理者", [
         "再雇用支援専用のサイトを作り、所有者を管理者とフロー用アカウントにする",
-        "サイトの共有を「所有者だけ」にする (メンバーが「共有」でリンクを配れないように)",
-        "リストごとに継承を切り、働き方支援グループを付ける (スクリプトで一括)",
-        "部署ごとの SharePoint グループと、権限レベル「閲覧 (版の表示なし)」を作る",
+        "所有者以外がサイトに人を招待できないようにする (Set-SPOSite の DisableSharingForNonOwners)",
+        "リストごとに継承を切り、働き方支援グループを付ける。写しのリストは「版を作らない」にする",
+        v === "apps" ? "部署ごとのグループを作る。フローの「実行のみのユーザー」に全社員のグループを入れ、Office 365 Users の接続だけ「実行する人が指定」にする" : "部署ごとのグループを作る。行を選んで動かすフローの「実行のみのユーザー」に働き方支援のグループを入れる",
       ]],
       ["人が変わったとき (運用)", R.hr, "hr", "働き方支援担当", [
         "受入担当の追加・異動・退職: 部署のグループのメンバーと受入担当リストを直す",
         "働き方支援担当の交代: 働き方支援グループのメンバーを直す",
         "部署に見せる項目を変える: 公開項目設定のリストを直す (写しは自動で作り直し)",
-        "社員情報の取り込み (月 1 回など)",
+        "社員情報の取り込み (頻度は決めてほしいこと)",
       ]],
     ];
     cols.forEach(([h, c, k, who, items], j) => {
@@ -136,7 +162,7 @@ function add(ctx, v, section) {
     box(s, 0.45, 5.7, 12.45, 1.2, "FDECEA");
     icon(s, "ban", 0.6, 5.92, 0.6, NG);
     T(s, "しないこと", { x: 1.35, y: 5.82, w: 3, h: 0.32, fontSize: 13, bold: true, color: NG });
-    T(s, "行ごとの権限を手で付ける・外す / 「共有」ボタンでリンクを送る / リストの権限をその場の判断で変える (変えるときは管理者に頼み、記録を残す)", { x: 1.35, y: 6.15, w: 11.4, h: 0.7, fontSize: 12.5, color: NG });
+    T(s, "行ごとの権限を手で付ける・外す / 「共有」で人に送る (共有すると、その行の継承が自動で切れる) / リストの権限をその場の判断で変える (変えるときは管理者に頼む)", { x: 1.35, y: 6.15, w: 11.4, h: 0.7, fontSize: 12.5, color: NG });
   };
 
   // ---- 確かめ方
@@ -154,8 +180,8 @@ function add(ctx, v, section) {
     });
     box(s, 7.1, 1.3, 5.8, 3.4, "FFFFFF", { line: "C9D6D9" });
     icon(s, "clock", 7.3, 1.45, 0.6, R.hr);
-    T(s, "点検: 月 1 回 (働き方支援担当と管理者)", { x: 8.05, y: 1.45, w: 4.7, h: 0.6, fontSize: 13, bold: true, color: R.hr, valign: "middle" });
-    [["リストの「アクセス許可」に、決めたグループ以外が入っていない"], ["行ごとの権限を持つ行が、決めたリストだけにある"], ["監査ログの「権限を付けた」記録と、提示・申請の件数が合う"], ["フローの失敗のメールが残っていない"]].forEach(([t], i) => {
+    T(s, "定期の点検 (働き方支援担当と管理者)", { x: 8.05, y: 1.45, w: 4.7, h: 0.6, fontSize: 13, bold: true, color: R.hr, valign: "middle" });
+    [["監査ログの「権限を付けた・外した」記録と、提示・否認の件数が合う"], ["フローが止まったときのメールが残っていない"], ["部署のグループのメンバーが、今の受入担当と合う"], ["実行のみのユーザーのグループが、今の担当と合う"]].forEach(([t], i) => {
       icon(s, "ok", 7.35, 2.25 + i * 0.6, 0.36, "2E7D32");
       T(s, t, { x: 7.85, y: 2.2 + i * 0.6, w: 4.9, h: 0.5, fontSize: 12, valign: "middle" });
     });
@@ -167,4 +193,4 @@ function add(ctx, v, section) {
   return out;
 }
 
-module.exports = { add, V };
+module.exports = { add, V, SRC };

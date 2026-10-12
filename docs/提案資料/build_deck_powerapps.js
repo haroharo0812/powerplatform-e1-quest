@@ -302,7 +302,7 @@ const OUT = process.argv[2] || "deck3.pptx";
 
   /*============================================================ 文字情報 */
   pres.addSection({ title: "詳しい内容" });
-  section("詳しい内容", "画面の部品・フロー・リスト・手作業・注意・決めてほしいこと", "詳しい内容");
+  section("詳しい内容", "画面の部品・フロー・手作業・気をつけること・決めてほしいこと・出典", "詳しい内容");
   {
     const s = content("画面の部品 (3 画面)", "詳しい内容");
     table(s, [
@@ -335,63 +335,53 @@ const OUT = process.argv[2] || "deck3.pptx";
       ["公開項目の再反映", "公開項目設定を変えたとき", "進行中の写しを削除して作り直す"],
       ["滞留の通知", "毎朝 8:00", "止まっている調整・未提示の申請を 1 通にまとめて働き方支援へ"],
     ], { x: 0.45, y: 1.2, w: 12.45, colW: [2.3, 4.0, 6.15], fs: 11.5, hfs: 12 });
-    T(s, "Power Apps から呼ぶフローは、呼んだ人を Office 365 Users で確かめ、SharePoint にはフロー用アカウントで書く (アプリはリストを読むだけ)", { x: 0.45, y: 6.4, w: 12.45, h: 0.5, fontSize: 12, color: C.text1 });
+    T(s, "Power Apps から呼ぶフローは、Office 365 Users の接続を「実行する人が指定」にして Get my profile で呼んだ人を確かめ、SharePoint にはフロー用アカウントの接続で書く (アプリはリストを読むだけ)", { x: 0.45, y: 6.35, w: 12.45, h: 0.6, fontSize: 12, color: C.text1 });
   }
   {
-    const s = content("働き方支援担当の手作業: 年 80 件で約 37 時間 (目安)", "詳しい内容");
-    const tasks = [["マッチング (画面 C で選ぶ)", 13.3], ["状況の確認 (毎朝の一覧と画面 C)", 8.7], ["働きかけ (メール)", 6.7], ["社員情報の取り込み", 3.0], ["条件の提示 (画面 C)", 2.4], ["部署へ提示 (画面 C)", 1.3], ["照合エラーの確認", 1.3]];
-    s.addChart(pres.charts.BAR, [{ name: "時間 / 年", labels: tasks.map((t) => t[0]), values: tasks.map((t) => t[1]) }], {
-      x: 0.45, y: 1.2, w: 7.6, h: 5.5, barDir: "bar", chartColors: [HEX.accent2], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 11, dataLabelFontFace: "+mn-lt",
-      catAxisLabelFontSize: 11, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontSize: 10, valAxisLabelFontFace: "+mn-lt", catAxisLabelColor: "4A5A60", valAxisLabelColor: MUTED,
-      valGridLine: { color: "D9E2E4", size: 0.5 }, catGridLine: { style: "none" }, showLegend: false, catAxisOrientation: "maxMin",
-      showTitle: true, title: "手作業の時間 / 年 (1 回の分数は仮の値)", titleFontSize: 12, titleFontFace: "+mn-lt", titleColor: "1F2A30",
-    });
-    box(s, 8.35, 1.2, 4.55, 1.6, HEX.lt2);
-    T(s, "約 37 時間 / 年", { x: 8.55, y: 1.3, w: 4.2, h: 0.8, fontSize: 32, bold: true, color: C.accent2 });
-    T(s, "Forms 版は約 54 時間。差は、マッチングと状況の確認を画面でできること・契約書を手渡ししないこと", { x: 8.55, y: 2.05, w: 4.2, h: 0.7, fontSize: 10, color: MUTED });
-    box(s, 8.35, 3.0, 4.55, 3.7, "FFFFFF", { line: "C9D6D9" });
-    T(s, "置いた分数 (仮)", { x: 8.55, y: 3.1, w: 4.2, h: 0.35, fontSize: 13, bold: true, color: C.accent1 });
-    T(s, [
-      { text: "マッチング 10 分 / 件・状況の確認 10 分 / 週", options: { bullet: true, breakLine: true } },
-      { text: "働きかけ 10 分 / 回・条件の提示 3 分 / 回", options: { bullet: true, breakLine: true } },
-      { text: "部署へ提示 1 分 / 回・社員情報の取り込み 15 分 / 月", options: { bullet: true, breakLine: true } },
-      { text: "実際の分数で置き換える", options: { bullet: true } },
-    ], { x: 8.55, y: 3.5, w: 4.2, h: 3.1, fontSize: 12, paraSpaceAfter: 6 });
+    const s = content("働き方支援担当が手でする作業", "詳しい内容");
+    table(s, [
+      ["作業", "いつ", "どこで"],
+      ["マッチング (合う募集を選ぶ)", "申請が届いたとき", "画面 C (規程パターンで絞った募集から選ぶ)"],
+      ["部署へ提示する・条件を提示する", "合う募集が見つかったとき・部署が承認したとき", "画面 C のボタン"],
+      ["状況の確認", "毎朝の一覧が届いたとき", "画面 C の進捗ボード"],
+      ["働きかけ", "止まっている調整があるとき", "画面 C の「働きかけのメール」(共有メールボックス)"],
+      ["社員情報の取り込み", "決めた頻度で", "取り込み用フォルダに Excel を置く"],
+      ["照合エラーの確認", "照合エラーのメールが届いたとき", "再雇用申請のリスト"],
+      ["公開項目・規程パターン・受入担当を直す", "変えたいとき", "それぞれのリストを直接直す (画面は作らない)"],
+    ], { x: 0.45, y: 1.2, w: 12.45, colW: [3.6, 3.6, 5.25], fs: 12, hfs: 12 });
+    T(s, "Forms 版との違い: 本人・部署が画面で状況を見られ、契約書も本人が画面 A から開くので、手渡し・Forms の選択肢の手直しが無い。手作業に「人が権限を付ける」作業は入れない", { x: 0.45, y: 6.2, w: 12.45, h: 0.7, fontSize: 12.5, bold: true, color: C.accent2 });
   }
   {
     const s = content("Power Apps 版で気をつけること", "詳しい内容");
     table(s, [
       ["事柄", "どうなるか", "この構成での扱い"],
-      ["画面で隠すのは権限ではない", "Visible で隠しても、リストを直接開けば読める", "見せたくないものは写しや行の権限で分ける (図解 6)"],
+      ["フローに渡す値", "Power Apps からフローに渡す値は通信で見え、横取りされうる", "呼んだ人はアプリから渡さず、フローが「実行する人の接続」で確かめる"],
+      ["画面で隠すのは権限ではない", "アプリが読めるのは、その人が SharePoint で読める行", "見せたくないものは写しや行の権限で分ける (図解 6)"],
       ["アプリの共有とリストの権限", "アプリを共有しても、リストの権限が無いと中身は出ない", "アプリは全社員に共有し、中身は SharePoint の権限で絞る"],
       ["一度に扱える件数 (委任)", "委任されない式は先頭の 500 件 (最大 2,000 件) だけで計算する", "一覧は委任できる式だけで作る (状態・部署・メールで絞る)"],
-      ["画面を直すには", "Power Apps Studio で直して発行する", "変わりやすい選択肢・文言はリストに出し、リストで直せるようにする"],
+      ["画面を直すには", "保存しても利用者には出ず、発行すると出る", "変わりやすい選択肢・文言はリストに出し、リストで直せるようにする"],
       ["前の版に戻す", "アプリの版の履歴から戻せる (6 か月以内・所有者・戻した後に発行)", "大きな変更の前に版の名前を控える"],
-      ["ライセンス", "E1 の Power Apps for Office 365 で使える (標準コネクタだけ)", "プレミアムのコネクタは使わない"],
-      ["Word の差し込み・電子署名・Teams", "Word の差し込みはプレミアム、電子署名は別契約、Teams は今は使わない", "HTML → PDF・押印は今の手段・通知はメール"],
+            ["Word の差し込み・電子署名", "Word の差し込みはプレミアム、電子署名は従量課金の別契約", "HTML → PDF (2MB まで)・押印は今の手段のまま"],
     ], { x: 0.45, y: 1.2, w: 12.45, colW: [2.8, 4.6, 5.05], fs: 12, hfs: 12 });
   }
   {
-    const s = content("決めてほしいこと・検証で確かめること", "詳しい内容");
-    box(s, 0.45, 1.25, 6.1, 5.55, HEX.lt2);
-    T(s, "決めてほしいこと", { x: 0.7, y: 1.4, w: 5.6, h: 0.4, fontSize: 15, bold: true, color: C.accent1 });
-    T(s, [
-      { text: "Forms 版と Power Apps 版のどちらで見積を取るか (別紙「Power Apps と Forms の違い」)", options: { bullet: true, breakLine: true } },
-      { text: "希望者・部署にアプリで状況を見せるか (Power Apps 版の一番の違い)", options: { bullet: true, breakLine: true } },
-      { text: "部署に出す項目の初期値と、機微を出すときの決まり", options: { bullet: true, breakLine: true } },
-      { text: "社員情報の列・頻度・対象", options: { bullet: true, breakLine: true } },
-      { text: "受入担当 (部署ごとの正・副) の登録と、異動のときの更新", options: { bullet: true } },
-    ], { x: 0.7, y: 1.9, w: 5.65, h: 4.8, fontSize: 13, paraSpaceAfter: 8 });
-    box(s, 6.8, 1.25, 6.1, 5.55, "FBE9E0");
-    T(s, "検証用の環境で先に確かめること", { x: 7.05, y: 1.4, w: 5.6, h: 0.4, fontSize: 15, bold: true, color: C.accent2 });
-    T(s, [
-      { text: "フローで呼んだ人を確かめ、違う役割の人が断られること", options: { bullet: true, breakLine: true } },
-      { text: "本人・部署が画面で、自分の行・自部署の行だけを読めること", options: { bullet: true, breakLine: true } },
-      { text: "版の表示を外した権限で、部署が写しを読めること", options: { bullet: true, breakLine: true } },
-      { text: "社員情報の取り込みの件数と所要時間 (上限 6,000 / 日の内側か)", options: { bullet: true, breakLine: true } },
-      { text: "契約書の体裁が PDF でどこまで保たれるか", options: { bullet: true } },
-    ], { x: 7.05, y: 1.9, w: 5.65, h: 4.8, fontSize: 13, paraSpaceAfter: 8 });
+    const s = content("決めてほしいこと", "詳しい内容");
+    const items = [
+      ["check", "Forms 版と Power Apps 版のどちらで見積を取るか (別紙「Power Apps と Forms の違い」)"],
+      ["eye", "希望者・部署にアプリで状況を見せるか (Power Apps 版の一番の違い)"],
+      ["shield", "部署に出す項目の初期値と、機微を出すときの決まり"],
+      ["csv", "社員情報の列・取り込みの頻度・対象 (全社員か対象者だけか)"],
+      ["users", "受入担当 (部署ごとの正・副) の登録と、異動のときの更新"],
+      ["clock", "定期の点検の頻度と、点検する人"],
+    ];
+    items.forEach(([k, t], i) => {
+      const y = 1.3 + i * 0.88;
+      box(s, 0.45, y, 12.45, 0.75, i % 2 ? "FFFFFF" : HEX.lt2, { square: true });
+      icon(s, k, 0.65, y + 0.12, 0.5, HEX.dk2);
+      T(s, t, { x: 1.4, y, w: 11.3, h: 0.75, fontSize: 15, valign: "middle" });
+    });
   }
+  H.sources(["perm", "break", "ver", "spo", "share", "v2", "paflow", "o365u", "pashare", "publish", "restore", "deleg", "convert", "word", "esign", "limits", "pnp"].map((k) => perm.SRC[k]), "詳しい内容");
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);

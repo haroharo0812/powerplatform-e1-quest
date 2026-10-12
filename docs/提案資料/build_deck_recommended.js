@@ -99,7 +99,7 @@ async function build() {
       T(s, t, { x: 11.95, y: y - 0.05, w: 1.05, h: 0.75, fontSize: 9.5, bold: true, color: rc, valign: "middle" });
     });
     box(s, 0.4, 6.62, 12.5, 0.38, HEX.lt2);
-    T(s, "希望者はリストを読まない (出した内容は Forms の控え、条件は承認の依頼で見る)。部署が読めるのは写しの自部署の行だけ。リストに書くのは Power Automate だけ", { x: 0.55, y: 6.62, w: 12.3, h: 0.38, fontSize: 11, bold: true, color: C.accent1, valign: "middle" });
+    T(s, "希望者はリストを読まない (出した内容は Forms の控え、条件は承認の依頼で見る)。部署が読めるのは写しの自部署の行だけ。部署・希望者はリストに書けない", { x: 0.55, y: 6.62, w: 12.3, h: 0.38, fontSize: 11, bold: true, color: C.accent1, valign: "middle" });
   }
 
   P.counts();
@@ -115,7 +115,7 @@ async function build() {
     steps: ["ファイルが置かれたら動く (または毎週)", "1 行ずつ社員番号で探す", "あれば更新・なければ追加", "結果 (件数・失敗) を働き方支援へ"],
     lists: [{ name: "社員情報", h: 2.6, cols: "社員番号 / 氏名 / メール / 所属 / 職種 / 生年月日 / 定年到達日 / 等級 / 評価 / 取込日", roles: ["hr"] }],
     notify: [{ icon: "mail", text: "働き方支援へ: 取り込みの結果", color: R.hr }],
-    foot: "補完: 全件の入れ替えなど件数が多いときは、管理者が CSV を一括で取り込む (PowerShell・リストのグリッドに貼り付け)",
+    foot: "補完: 最初の全件の登録・全件の入れ直しは、管理者が CSV を PnP PowerShell で一括で取り込む",
   });
   processSlide({
     title: "図解 2: 再雇用の申請",
@@ -149,7 +149,7 @@ async function build() {
     inputH: 4.6,
     inputNote: "どの項目を部署に見せるかは「公開項目設定」で先に決めておく",
     flowName: "部署へ提示と回答",
-    steps: ["実行した人が働き方支援か・規程パターンが合うか", "公開してよい項目だけで写しを作る (氏名を伏せる設定なら「候補者 #番号」)", "写しの行に提示先の部署だけ閲覧を付ける", "調整台帳に行を作る (部署回答待ち)", "部署の担当者に承認 (承認 / 否認) を依頼", "答えと理由を調整台帳に書く"],
+    steps: ["動かせるのは実行のみのユーザー (働き方支援のグループ) だけ。規程パターンが合うか", "公開してよい項目だけで写しを作る (氏名を伏せる設定なら「候補者 #番号」)", "写しの行に提示先の部署だけ閲覧を付ける", "調整台帳に行を作る (部署回答待ち)", "部署の担当者に承認 (承認 / 否認) を依頼", "答えと理由を調整台帳に書く"],
     stepGap: 0.64,
     lists: [
       { name: "写し (部署向け申請情報)", h: 2.15, cols: "表示名 / 所属 / 職種 / 定年到達日 / 規程パターン / 希望 / 資格 / スキル / 自己PR (公開の項目だけ)", roles: ["dept", "hr"], labels: { dept: "提示した部署" } },
@@ -198,7 +198,7 @@ async function build() {
     icon(s, "mail", 7.05, 4.35, 0.62, TOOL.mail);
     T(s, "共有メールボックスから本人・部署へ「回答のお願い」などを送り、調整台帳のメモに記録する (手作業)", { x: 7.85, y: 4.3, w: 5.0, h: 0.8, fontSize: 13, valign: "middle" });
     box(s, 7.0, 5.35, 5.9, 0.85, HEX.lt2);
-    T(s, "AppSuite の一覧画面の代わりは「リストのビュー」。並び替え・絞り込み・状態ごとのまとめはビューで作れる", { x: 7.15, y: 5.35, w: 5.65, h: 0.85, fontSize: 12, valign: "middle", color: C.accent1, bold: true });
+    T(s, "AppSuite の一覧画面の代わりは「リストのビュー」(状態で絞り、止まっている古い順に並べたもの)", { x: 7.15, y: 5.35, w: 5.65, h: 0.85, fontSize: 12, valign: "middle", color: C.accent1, bold: true });
   }
 
   // ---- 10. 項目はどのリストに入るか
@@ -248,8 +248,8 @@ async function build() {
     });
     // セルの中身: e=見られる, w=書く, s=サイトの所有者, d=自部署の行だけ
     const M = [
-      ["-", "-", "e", "s", "w"], ["-", "-", "e", "s", "w"], ["-", "-", "e", "s", "w"], ["-", "d", "e", "s", "w"], ["-", "-", "e", "s", "w"],
-      ["-", "-", "e", "s", "w"], ["-", "-", "e", "s", "w"], ["-", "-", "ew", "s", "e"], ["-", "-", "e", "s", "e"], ["-", "-", "e", "s", "w"],
+      ["-", "-", "e", "s", "w"], ["-", "-", "ew", "s", "w"], ["-", "-", "ew", "s", "w"], ["-", "d", "e", "s", "w"], ["-", "-", "ew", "s", "w"],
+      ["-", "-", "e", "s", "w"], ["-", "-", "e", "s", "w"], ["-", "-", "ew", "s", "e"], ["-", "-", "ew", "s", "e"], ["-", "-", "e", "s", "w"],
     ];
     lists.forEach((l, i) => {
       const y = ry0 + i * rh;
@@ -263,7 +263,7 @@ async function build() {
         chip(s, x + 0.12, y + 0.05, label, col, cw - 0.24, 0.28, 9.5);
       });
     });
-    T(s, "希望者の列は全部「-」: 希望者はリストを開けない。自分の内容は Forms の控え、条件は承認の依頼、契約書は印刷で受け取る", { x: 0.45, y: 6.5, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent1 });
+    T(s, "希望者の列は全部「-」: リストを開けない (控え・承認の依頼・印刷で受け取る)。働き方支援の「見る・直す」は、行を選んでフローを動かすのに「編集」が要るため", { x: 0.45, y: 6.45, w: 12.45, h: 0.5, fontSize: 11.5, bold: true, color: C.accent1 });
   }
 
   // ---- 権限の設定 (3 段・自動・手動・確かめ方)
@@ -300,7 +300,7 @@ async function build() {
   {
     const s = pres.addSlide({ masterName: "SECTION", sectionTitle: "詳しい内容" });
     s.addText("詳しい内容", { placeholder: "title" });
-    s.addText("リストの列・フロー・社員情報の取り込み・手作業・できないこと・決めてほしいこと", { placeholder: "body" });
+    s.addText("リストの列・フロー・社員情報の取り込み・手作業・仕様上できないこと・決めてほしいこと・出典", { placeholder: "body" });
   }
   {
     const s = content("リストの一覧 (1/2)", "詳しい内容");
@@ -341,15 +341,15 @@ async function build() {
       ["公開項目の再反映", "公開項目設定を変えたとき", "進行中の写しを削除して作り直す (非公開の値を残さない)"],
       ["滞留の通知", "毎朝 8:00", "止まっている調整・未提示の申請を 1 通にまとめて働き方支援へ"],
     ], { x: 0.45, y: 1.2, w: 12.45, colW: [2.4, 4.0, 6.05], fs: 12, hfs: 12 });
-    T(s, "すべて標準コネクタ (SharePoint・Forms・Outlook・Office 365 Users・承認・OneDrive・Excel Online)。フローの所有者はフロー用アカウントと働き方支援担当だけ。機微を扱う手順は「セキュリティで保護された入力 / 出力」をオン", { x: 0.45, y: 6.2, w: 12.45, h: 0.7, fontSize: 12, color: C.text1 });
+    T(s, "すべて標準コネクタ (SharePoint・Forms・Outlook・Office 365 Users・承認・OneDrive・Excel Online)。フローの所有者はフロー用アカウントと働き方支援担当だけ。行を選んで動かす 2 本は、実行のみのユーザーを働き方支援のグループにする", { x: 0.45, y: 6.2, w: 12.45, h: 0.7, fontSize: 12, color: C.text1 });
   }
   {
     const s = content("社員情報の取り込み: フローが基本、CSV の一括取り込みで補う", "詳しい内容");
     table(s, [
       ["", "フローで取り込む (基本)", "CSV を一括で取り込む (補完)"],
-      ["やり方", "人事の一覧を Excel の表にして取り込み用フォルダに置くと、フローが社員番号で追加・更新する", "管理者が PowerShell (PnP) で取り込む、またはリストの「グリッドで編集」に貼り付ける"],
+      ["やり方", "人事の一覧を Excel の表にして取り込み用フォルダに置くと、フローが社員番号で追加・更新する", "管理者が PnP PowerShell で CSV を読み、リストに行を足す (まとめて送る)"],
       ["向いている場面", "毎月・異動のたびの差分、再雇用の対象者 (定年到達まで 1 年以内など) の追加", "最初の全件の登録・全件の入れ替え・フローが止まったときの立て直し"],
-      ["件数の目安", "1 人あたり 2〜3 回の操作。全社員 (例: 3,000 人) を毎回だと 1 日の上限 6,000 を超える見込み → 対象者に絞る", "上限に関係しない (Power Automate を使わない)"],
+      ["件数の目安", "1 人ごとに「探す」「書く」で 2 回以上の操作。全社員 (例: 3,000 人) だと 6,000 回以上で、1 人 24 時間 6,000 の上限に届く → 対象者に絞る", "Power Automate を使わないので、この上限は関係しない"],
       ["誰が", "働き方支援担当がファイルを置く", "管理者 (構築・保守の権限を持つ人)"],
     ], { x: 0.45, y: 1.2, w: 12.45, colW: [2.0, 5.25, 5.2], fs: 12, hfs: 13 });
     box(s, 0.45, 5.2, 12.45, 1.65, HEX.lt2);
@@ -361,61 +361,54 @@ async function build() {
     ], { x: 0.65, y: 5.65, w: 12.1, h: 1.15, fontSize: 12, paraSpaceAfter: 2 });
   }
   {
-    const s = content("働き方支援担当の手作業: 年 80 件で約 54 時間 (目安)", "詳しい内容");
-    const tasks = [["マッチング (ビューで探す)", 20.0], ["状況の確認 (毎朝の一覧とビュー)", 13.0], ["働きかけ (メール)", 6.7], ["条件の提示 (自動化を実行)", 4.0], ["社員情報の取り込み", 3.0], ["部署へ提示 (自動化を実行)", 2.5], ["契約書の印刷と手渡し", 2.0], ["照合エラーの確認", 1.3], ["Forms の選択肢の手直し", 1.0]];
-    s.addChart(pres.charts.BAR, [{ name: "時間 / 年", labels: tasks.map((t) => t[0]), values: tasks.map((t) => t[1]) }], {
-      x: 0.45, y: 1.2, w: 7.6, h: 5.6, barDir: "bar", chartColors: [HEX.accent2], showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 11, dataLabelFontFace: "+mn-lt",
-      catAxisLabelFontSize: 11, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontSize: 10, valAxisLabelFontFace: "+mn-lt", catAxisLabelColor: "4A5A60", valAxisLabelColor: MUTED,
-      valGridLine: { color: "D9E2E4", size: 0.5 }, catGridLine: { style: "none" }, showLegend: false, catAxisOrientation: "maxMin",
-      showTitle: true, title: "手作業の時間 / 年 (1 回の分数は仮の値)", titleFontSize: 12, titleFontFace: "+mn-lt", titleColor: "1F2A30", objectName: nm("chart"),
-    });
-    box(s, 8.35, 1.2, 4.55, 1.5, HEX.lt2);
-    T(s, "約 54 時間 / 年", { x: 8.55, y: 1.3, w: 4.2, h: 0.8, fontSize: 32, bold: true, color: C.accent2 });
-    T(s, "マッチング 15 分・提示 2 分・働きかけ 10 分・契約書の手渡し 5 分などを仮に置いた値", { x: 8.55, y: 2.05, w: 4.2, h: 0.6, fontSize: 10, color: MUTED });
-    box(s, 8.35, 2.9, 4.55, 3.9, "FFFFFF", { line: "C9D6D9" });
-    T(s, "起きやすいことと防ぎ方", { x: 8.55, y: 3.0, w: 4.2, h: 0.35, fontSize: 13, bold: true, color: C.accent1 });
-    T(s, [
-      { text: "マッチングの見落とし → 規程パターンが合わない提示はフローが断る・2 人で確かめる", options: { bullet: true, breakLine: true } },
-      { text: "止まった調整に気づくのが遅れる → 毎朝の一覧が届く", options: { bullet: true, breakLine: true } },
-      { text: "Forms の選択肢と規程パターンのずれ → 規程を変えたら Forms も直す手順にする", options: { bullet: true, breakLine: true } },
-      { text: "人が手で権限を付ける作業は入れない (付け忘れがそのまま漏れになる)", options: { bullet: true } },
-    ], { x: 8.55, y: 3.4, w: 4.2, h: 3.3, fontSize: 11.5, paraSpaceAfter: 6 });
-  }
-  {
-    const s = content("Forms でできないこと・仕様上できないこと", "詳しい内容");
+    const s = content("働き方支援担当が手でする作業", "詳しい内容");
     table(s, [
-      ["事柄", "どうなるか", "この構成での扱い"],
-      ["Forms は「出すだけ」", "出した後に一覧を見る・直すことはできない", "直すときは働き方支援担当がリストで直す。本人は Forms の控えで内容を確かめる"],
-      ["Forms の選択肢", "SharePoint リストとは連動しない", "規程パターン・職種の選択肢は Forms 側で手で合わせる"],
-      ["Forms の入力チェック", "数値かどうかまで (6 桁かどうかは見られない)", "6 桁・本人の番号かはフローで確かめ、合わなければ「照合エラー」"],
-      ["Forms の回答そのもの", "Forms にも人事の情報が残る", "フォームの所有者は働き方支援のグループ。取り込んだ後に回答を消す運用"],
-      ["列 (項目) ごとの権限", "SharePoint には無い (権限は行まで)", "見せてよい項目だけの写しを作る"],
-      ["Word テンプレートへの差し込み", "プレミアムなので使えない", "HTML のひな形 → OneDrive で PDF"],
-      ["電子署名", "SharePoint eSignature は従量課金の別契約", "署名・押印は今の手段のまま。合意の証跡は承認の記録と合意履歴"],
-      ["Teams での通知・承認", "今は別のツールを使っているので外す", "共有メールボックスのメールと承認センター"],
-    ], { x: 0.45, y: 1.2, w: 12.45, colW: [2.8, 4.1, 5.55], fs: 12, hfs: 12 });
+      ["作業", "いつ", "どこで"],
+      ["マッチング (合う募集を探す)", "申請が届いたとき", "部署募集のビュー (規程パターン・職種・勤務地で絞る)"],
+      ["部署へ提示する", "合う募集が見つかったとき", "申請の行を選んで「自動化」(募集ID を入れる)"],
+      ["条件を提示する", "部署が承認したとき", "調整台帳の行を選んで「自動化」(条件を入れる)"],
+      ["状況の確認", "毎朝の一覧が届いたとき", "調整台帳のビュー (状態ごと・止まっている古い順)"],
+      ["働きかけ", "止まっている調整があるとき", "共有メールボックスから本人・部署へメール → 調整台帳のメモに記録"],
+      ["社員情報の取り込み", "決めた頻度で", "取り込み用フォルダに Excel を置く"],
+      ["照合エラーの確認", "照合エラーのメールが届いたとき", "再雇用申請のビュー (照合結果 = エラー)"],
+      ["契約書の印刷と手渡し", "成約で PDF ができたとき", "契約書ライブラリ"],
+      ["Forms の選択肢を直す", "規程パターン・職種を変えたとき", "Forms (規程パターンのリストとそろえる)"],
+    ], { x: 0.45, y: 1.2, w: 12.45, colW: [3.0, 3.3, 6.15], fs: 12, hfs: 12 });
+    T(s, "手作業に「人が権限を付ける」作業は入れない (付け忘れがそのまま漏れになるため)", { x: 0.45, y: 6.5, w: 12.45, h: 0.4, fontSize: 12.5, bold: true, color: C.accent2 });
   }
   {
-    const s = content("決めてほしいこと・検証で確かめること", "詳しい内容");
-    box(s, 0.45, 1.25, 6.1, 5.55, HEX.lt2);
-    T(s, "決めてほしいこと", { x: 0.7, y: 1.4, w: 5.6, h: 0.4, fontSize: 15, bold: true, color: C.accent1 });
-    T(s, [
-      { text: "この推奨構成 (Forms + Power Automate + リスト) で見積を取ってよいか", options: { bullet: true, breakLine: true } },
-      { text: "手作業 (年 約 54 時間の目安) を受け持つ人と、定年の到達が集まる時期の体制", options: { bullet: true, breakLine: true } },
-      { text: "部署に出す項目の初期値 (図解 7) と、機微を出すときの決まり", options: { bullet: true, breakLine: true } },
-      { text: "社員情報の列・頻度・対象 (全社員か対象者だけか)", options: { bullet: true, breakLine: true } },
-      { text: "受入担当 (部署ごとの正・副) の登録と、異動のときの更新", options: { bullet: true } },
-    ], { x: 0.7, y: 1.9, w: 5.65, h: 4.8, fontSize: 13, paraSpaceAfter: 8 });
-    box(s, 6.8, 1.25, 6.1, 5.55, "FBE9E0");
-    T(s, "検証用の環境で先に確かめること", { x: 7.05, y: 1.4, w: 5.6, h: 0.4, fontSize: 15, bold: true, color: C.accent2 });
-    T(s, [
-      { text: "Forms の回答者のメールを取り出して照合できること・回答者が控えを受け取れる設定", options: { bullet: true, breakLine: true } },
-      { text: "「選択したアイテムに対して」で実行した人を確かめ、働き方支援以外は断られること", options: { bullet: true, breakLine: true } },
-      { text: "版の表示を外した権限で、部署が写しを読めること・過去の値が見えないこと", options: { bullet: true, breakLine: true } },
-      { text: "社員情報の取り込みの件数と所要時間 (上限 6,000 / 日の内側か)", options: { bullet: true, breakLine: true } },
-      { text: "契約書の体裁が PDF でどこまで保たれるか", options: { bullet: true } },
-    ], { x: 7.05, y: 1.9, w: 5.65, h: 4.8, fontSize: 13, paraSpaceAfter: 8 });
+    const s = content("仕様上できないこと・気をつけること", "詳しい内容");
+    table(s, [
+      ["事柄", "仕様", "この構成での扱い"],
+      ["列 (項目) ごとの権限", "SharePoint の権限はサイト・リスト・行まで", "見せてよい項目だけの写しを作る"],
+      ["写しの過去の値", "「閲覧」には版の表示が入っている", "写しのリストは版を作らない。項目を伏せたら写しを作り直す"],
+      ["「共有」", "共有すると、その行の継承が自動で切れる", "共有は使わない。所有者以外はサイトに人を招待できない設定"],
+      ["Forms の回答者", "名前を記録するには「組織内のユーザーのみ」", "両方をオンにし、回答者のメールで社員情報と照合する"],
+      ["Forms の共同作成者", "質問と回答データの両方を見て編集できる", "共同作成者を付けない (所有者は働き方支援担当)"],
+      ["Word テンプレートへの差し込み", "プレミアムなので E1 では使えない", "HTML のひな形 → OneDrive で PDF (2MB まで)"],
+      ["電子署名", "SharePoint eSignature は従量課金の別契約", "署名・押印は今の手段のまま。合意の証跡は承認と合意履歴"],
+      ["フローの要求の上限", "Microsoft 365 のライセンスは 1 人 24 時間 6,000", "社員情報のフロー取り込みは対象者に絞る"],
+    ], { x: 0.45, y: 1.2, w: 12.45, colW: [2.8, 4.3, 5.35], fs: 12, hfs: 12 });
+    T(s, "Teams は今は使っていないので構成から外し、通知は共有メールボックスのメールと承認にする", { x: 0.45, y: 6.5, w: 12.45, h: 0.4, fontSize: 12, color: MUTED });
   }
+  {
+    const s = content("決めてほしいこと", "詳しい内容");
+    const items = [
+      ["check", "この推奨構成 (Forms + Power Automate + リスト) で見積を取ってよいか"],
+      ["hr", "手作業 (前のページ) を受け持つ人と、定年の到達が集まる時期の体制"],
+      ["eye", "部署に出す項目の初期値 (図解 7) と、機微を出すときの決まり"],
+      ["csv", "社員情報の列・取り込みの頻度・対象 (全社員か対象者だけか)"],
+      ["users", "受入担当 (部署ごとの正・副) の登録と、異動のときの更新"],
+      ["clock", "定期の点検の頻度と、点検する人"],
+    ];
+    items.forEach(([k, t], i) => {
+      const y = 1.3 + i * 0.88;
+      box(s, 0.45, y, 12.45, 0.75, i % 2 ? "FFFFFF" : HEX.lt2, { square: true });
+      icon(s, k, 0.65, y + 0.12, 0.5, HEX.dk2);
+      T(s, t, { x: 1.4, y, w: 11.3, h: 0.75, fontSize: 15, valign: "middle" });
+    });
+  }
+  ctx.H.sources(["perm", "break", "ver", "spo", "share", "listflow", "spcon", "o365u", "forms", "formsflow", "formscollab", "convert", "word", "esign", "limits", "pnp"].map((k) => perm.SRC[k]), "詳しい内容");
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);

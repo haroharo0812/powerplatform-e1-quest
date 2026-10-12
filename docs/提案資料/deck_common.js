@@ -116,6 +116,21 @@ async function make(opts) {
   H.note = (s, x, y, n, text, w, color) => { H.num(s, x, y, n, color); H.T(s, text, { x: x + 0.45, y: y - 0.02, w: w - 0.45, h: 0.75, fontSize: 12 }); };
 
   // 業務の流れの図 (誰が → 何に → 何を → Power Automate → リスト → 知らせる)
+  // 出典: [ページ名, URL, この資料で使った事実] を 1 枚 7 件ずつ
+  H.sources = (items, section, per = 10) => {
+    for (let p = 0; p * per < items.length; p++) {
+      const page = items.slice(p * per, (p + 1) * per);
+      const total = Math.ceil(items.length / per);
+      const s = H.content(total > 1 ? `出典 (${p + 1}/${total}) — 公式文書で確かめた事実` : "出典 — 公式文書で確かめた事実", section);
+      page.forEach(([name, url, fact], i) => {
+        const y = 1.15 + i * 0.55;
+        H.box(s, 0.45, y, 12.45, 0.52, i % 2 ? "FFFFFF" : HEX.lt2, { square: true });
+        H.T(s, [{ text: name, options: { hyperlink: { url }, bold: true, color: C.accent1 } }], { x: 0.6, y: y + 0.01, w: 4.3, h: 0.5, fontSize: 11, valign: "middle" });
+        H.T(s, fact, { x: 5.0, y: y + 0.01, w: 7.8, h: 0.5, fontSize: 10.5, valign: "middle" });
+      });
+      H.T(s, "2026-10-12 に確認。名前を押すと Microsoft の公式ページが開く", { x: 0.45, y: 6.72, w: 12.45, h: 0.3, fontSize: 10, color: MUTED });
+    }
+  };
   H.processSlide = (sp, section) => {
     const s = H.content(sp.title, section);
     const top = 1.25;
