@@ -59,6 +59,23 @@ const OUT = process.argv[2] || "deck4.pptx";
     box(s, 0.45, 6.05, 12.45, 0.85, HEX.lt2);
     T(s, "変わりやすいもの (規程パターン・選択肢・文言・部署に見せる項目) をリストに出しておくと、働き方支援担当がリストで統制できる。リストを画面に直接つなげられるのは Power Apps だけ", { x: 0.65, y: 6.05, w: 12.1, h: 0.85, fontSize: 13, bold: true, color: C.accent1, valign: "middle" });
   }
+  // 2b. 作るものの数
+  {
+    const s = content("作るものの数 (画面の数)", "図解");
+    const rows = [["app", P, "Power Apps の画面", "0", "3"], ["forms", F, "Forms", "2", "0"], ["list", TOOL.list, "リストのビュー (働き方支援)", "5", "なし"], ["pa", TOOL.pa, "Power Automate のフロー", "8", "10"],
+      ["list", TOOL.list, "SharePoint リスト + ライブラリ", "12+3", "12+3"], ["shield", NG, "行ごとの権限を付けるリスト", "1", "7"], ["clock", R.hr, "働き方支援担当の手作業 (年・目安)", "約 54 時間", "約 37 時間"]];
+    T(s, "Forms 版", { x: 6.6, y: 1.2, w: 2.9, h: 0.45, fontSize: 16, bold: true, color: F, align: "center" });
+    T(s, "Power Apps 版", { x: 9.7, y: 1.2, w: 3.1, h: 0.45, fontSize: 16, bold: true, color: P, align: "center" });
+    rows.forEach(([k, c, n, f, a], i) => {
+      const y = 1.75 + i * 0.68;
+      box(s, 0.45, y, 12.45, 0.6, i % 2 ? "FFFFFF" : HEX.lt2, { square: true });
+      icon(s, k, 0.6, y + 0.07, 0.46, c);
+      T(s, n, { x: 1.2, y, w: 5.3, h: 0.6, fontSize: 14, bold: true, valign: "middle" });
+      T(s, f, { x: 6.6, y, w: 2.9, h: 0.6, fontSize: 18, bold: true, color: F, align: "center", valign: "middle" });
+      T(s, a, { x: 9.7, y, w: 3.1, h: 0.6, fontSize: 18, bold: true, color: P, align: "center", valign: "middle" });
+    });
+    T(s, "Power Apps 版: 画面 3 つで本人・部署が状況を見られ、手作業が減る。行の権限を付けるリストは増える (付けるのは自動)", { x: 0.45, y: 6.6, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent1 });
+  }
   // 3. 仕様がどこにあるか
   {
     const s = content("仕様がどこにあるか", "図解");
@@ -174,20 +191,44 @@ const OUT = process.argv[2] || "deck4.pptx";
     });
     T(s, "どちらでも、フローを直すのは管理者。Power Apps は「画面で先に気づける」分だけ、変更の事故が起きにくい", { x: 0.45, y: 6.5, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent1 });
   }
+  // 10b. 権限の確実性
+  {
+    const s = content("権限の確実性はどちらも同じ — 違うのは自動で付ける量", "図解");
+    const common = [["site", "3 段で守る", "サイト・リストは最初に 1 回 (管理者)、行はそのつど自動 (Power Automate)"], ["shield", "新しい行は、まず働き方支援担当にしか見えない", "途中で止まっても本人・部署には見えないまま"], ["ban", "人が手で行の権限を付けない", "「共有」ボタンも使わせない (所有者だけが共有できる設定)"], ["check", "リストを直接開いて確かめる", "役割ごとの確認用アカウントと、月 1 回の点検"]];
+    box(s, 0.45, 1.25, 6.2, 5.2, HEX.lt2);
+    T(s, "どちらも同じ", { x: 0.7, y: 1.35, w: 5.7, h: 0.45, fontSize: 16, bold: true, color: C.accent1 });
+    common.forEach(([k, h, d], i) => {
+      const y = 1.95 + i * 1.1;
+      icon(s, k, 0.7, y, 0.6, i === 2 ? NG : HEX.dk2);
+      T(s, h, { x: 1.45, y: y - 0.05, w: 5.05, h: 0.4, fontSize: 14, bold: true, color: i === 2 ? NG : HEX.dk1 });
+      T(s, d, { x: 1.45, y: y + 0.35, w: 5.05, h: 0.6, fontSize: 11.5, color: MUTED });
+    });
+    const cols = [["Forms 版", F, "forms", ["写し (部署向け申請情報)"], "希望者はリストを一切開けない。部署は写しの自部署の行だけ"], ["Power Apps 版", P, "app", ["再雇用申請", "部署募集", "写し", "調整台帳", "雇用条件", "合意履歴", "契約書"], "本人は自分の行、部署は自部署の行を画面で読む"]];
+    cols.forEach(([h, c, k, lists, note], j) => {
+      const x = 6.9 + j * 3.05;
+      box(s, x, 1.25, 2.9, 5.2, "FFFFFF", { line: c, lw: 1.5 });
+      icon(s, k, x + 0.15, 1.38, 0.5, c);
+      T(s, h, { x: x + 0.75, y: 1.38, w: 2.1, h: 0.5, fontSize: 14, bold: true, color: c, valign: "middle" });
+      T(s, "行の権限を自動で付けるリスト", { x: x + 0.15, y: 2.0, w: 2.6, h: 0.3, fontSize: 10, color: MUTED });
+      lists.forEach((l, i) => { icon(s, "list", x + 0.2, 2.38 + i * 0.42, 0.32, TOOL.list); T(s, l, { x: x + 0.6, y: 2.36 + i * 0.42, w: 2.2, h: 0.36, fontSize: 11.5, bold: true, valign: "middle" }); });
+      T(s, note, { x: x + 0.15, y: 5.4, w: 2.6, h: 0.95, fontSize: 11 });
+    });
+    T(s, "Power Apps 版は権限を付ける場面が多いので、テストと点検で確かめる行が増える (付ける作業は自動なので、手間は増えない)", { x: 0.45, y: 6.6, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent2 });
+  }
   // 11. 観点ごとのまとめ (図)
   {
     const s = content("観点ごとの比べ", "図解");
     const marks = { "◎": [OK, "とても向く"], "○": ["3E8E85", "向く"], "△": [MID, "手間・注意が要る"] };
     const rows = [["最初に作る手間・費用", "◎", "△", "Forms は質問を並べるだけ"], ["説明文・言い回しの変更", "◎", "○", "Power Apps は文言をリストに出せば手軽"], ["規程パターン・選択肢の変更", "△", "◎", "Forms はリストと 2 か所"], ["申請の項目の追加", "○", "△", "どちらも管理者の作業が要る"],
-      ["入力の決まり (範囲・桁)", "△", "◎", "Forms は出した後に分かる"], ["勝手に変えられない", "△", "◎", "Power Apps は発行まで出ない"], ["前の形に戻す", "△", "○", "Power Apps は版の履歴 6 か月"], ["本人・部署に状況を見せる", "△", "◎", "Forms はメールと承認だけ"]];
+      ["入力の決まり (範囲・桁)", "△", "◎", "Forms は出した後に分かる"], ["勝手に変えられない", "△", "◎", "Power Apps は発行まで出ない"], ["前の形に戻す", "△", "○", "Power Apps は版の履歴 6 か月"], ["本人・部署に状況を見せる", "△", "◎", "Forms はメールと承認だけ"], ["見えてはいけないものを見せない", "◎", "◎", "どちらも SharePoint の権限で守る (同じ)"], ["権限の設定と点検の量", "◎", "○", "Power Apps は行の権限のリストが 7 (自動)"]];
     T(s, "Forms", { x: 5.0, y: 1.2, w: 1.6, h: 0.4, fontSize: 15, bold: true, color: F, align: "center" });
     T(s, "Power Apps", { x: 6.75, y: 1.2, w: 1.8, h: 0.4, fontSize: 15, bold: true, color: P, align: "center" });
     rows.forEach(([n, f, p, d], i) => {
-      const y = 1.7 + i * 0.6;
-      box(s, 0.45, y, 12.45, 0.52, i % 2 ? "FFFFFF" : HEX.lt2, { square: true });
-      T(s, n, { x: 0.6, y, w: 4.3, h: 0.52, fontSize: 14, bold: true, valign: "middle" });
-      [[f, 5.0, 1.6], [p, 6.75, 1.8]].forEach(([m, x, w]) => T(s, m, { x, y, w, h: 0.52, fontSize: 22, bold: true, color: marks[m][0], align: "center", valign: "middle" }));
-      T(s, d, { x: 8.75, y, w: 4.05, h: 0.52, fontSize: 12, valign: "middle", color: MUTED });
+      const y = 1.65 + i * 0.48;
+      box(s, 0.45, y, 12.45, 0.44, i % 2 ? "FFFFFF" : HEX.lt2, { square: true });
+      T(s, n, { x: 0.6, y, w: 4.3, h: 0.44, fontSize: 13, bold: true, valign: "middle" });
+      [[f, 5.0, 1.6], [p, 6.75, 1.8]].forEach(([m, x, w]) => T(s, m, { x, y, w, h: 0.44, fontSize: 20, bold: true, color: marks[m][0], align: "center", valign: "middle" }));
+      T(s, d, { x: 8.75, y, w: 4.05, h: 0.44, fontSize: 11.5, valign: "middle", color: MUTED });
     });
     let lx = 0.45;
     Object.entries(marks).forEach(([m, [c, t]]) => { T(s, `${m} ${t}`, { x: lx, y: 6.6, w: 2.5, h: 0.35, fontSize: 12, bold: true, color: c }); lx += 2.6; });
@@ -228,6 +269,7 @@ const OUT = process.argv[2] || "deck4.pptx";
     const s = content("まとめ (文字)", "詳しい内容");
     table(s, [
       ["観点", "Forms", "Power Apps"],
+      ["画面の数", "Power Apps の画面 0・Forms 2・リストのビュー 5", "Power Apps の画面 3 (Forms・ビューは無し)"],
       ["最初に作る手間", "フォームを作るだけ。画面の作り込みが要らない", "画面と式を作る。ベンダーの作業が増える"],
       ["働き方支援担当が自分で直せる範囲", "質問の文・説明・選択肢 (ただし選択肢はリストと 2 か所)", "リストに出した選択肢・規程・文言・公開項目 (1 か所)"],
       ["管理者が要る変更", "項目の追加 (リスト・フロー)・入力の決まり (フロー)", "項目の追加 (リスト・画面・フロー)・画面の並び"],
@@ -237,6 +279,7 @@ const OUT = process.argv[2] || "deck4.pptx";
       ["前の形に戻す", "公式の手順は見つからない (要確認)。複製で備える", "版の履歴から戻せる (6 か月以内・所有者・戻した後に発行)"],
       ["本人・部署が状況を見る", "メールと承認の依頼だけ", "アプリの画面で見られる"],
       ["権限の守り方", "同じ (写し・行の権限・書き込みは Power Automate)", "同じ (行の権限を付けるリストは増える)"],
+      ["行の権限を自動で付けるリスト", "1 (写し)", "7 (申請・募集・写し・調整台帳・雇用条件・合意履歴・契約書)"],
     ], { x: 0.45, y: 1.2, w: 12.45, colW: [3.0, 4.7, 4.75], fs: 12, hfs: 12 });
   }
   {

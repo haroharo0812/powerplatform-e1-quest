@@ -1,10 +1,13 @@
 // 再雇用支援 Power Apps 版 (画面は 3 つだけ) のご説明 — 前半は図解だけ
 const { make, THEME } = require("./deck_common");
+const perm = require("./deck_perm");
 const { applyTheme } = require(process.env.SKILL_DIR + "/scripts/apply_theme.js");
 const OUT = process.argv[2] || "deck3.pptx";
 
 (async () => {
-  const { pres, C, H, HEX, R, TOOL, MUTED } = await make({ title: "再雇用支援 Power Apps 版 (画面 3 つ) のご説明", subject: "画面を最小限に絞った Power Apps の構成", footer: "再雇用支援 Power Apps 版 (画面 3 つ) のご説明 (検討用)" });
+  const ctx = await make({ title: "再雇用支援 Power Apps 版 (画面 3 つ) のご説明", subject: "画面を最小限に絞った Power Apps の構成", footer: "再雇用支援 Power Apps 版 (画面 3 つ) のご説明 (検討用)" });
+  const { pres, C, H, HEX, R, TOOL, MUTED } = ctx;
+  const P = perm.add(ctx, "apps", "図解");
   const { T, box, icon, arrow, chip, actor, content, section, table, win, field, button, note, processSlide, num } = H;
   const APP = TOOL.papps;
 
@@ -76,6 +79,7 @@ const OUT = process.argv[2] || "deck3.pptx";
     box(s, 0.4, 6.62, 12.5, 0.38, HEX.lt2);
     T(s, "メールは「届いたこと」だけを知らせ、中身はアプリで見る。アプリはリストを読むだけで、書くのは Power Automate だけ", { x: 0.55, y: 6.62, w: 12.3, h: 0.38, fontSize: 11, bold: true, color: C.accent1, valign: "middle" });
   }
+  P.counts();
   // 4. 画面の地図
   {
     const s = content("画面は 3 つ — 開いた人の役割で最初の画面が決まる", "図解");
@@ -290,6 +294,11 @@ const OUT = process.argv[2] || "deck3.pptx";
     });
     T(s, "Forms 版との違い: 本人の行・自部署の行を、本人・部署が画面で読めるように、行ごとの権限を付けるリストが増える (Power Automate が付ける)", { x: 0.45, y: 6.6, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent1 });
   }
+
+  P.layers();
+  P.auto();
+  P.manual();
+  P.check();
 
   /*============================================================ 文字情報 */
   pres.addSection({ title: "詳しい内容" });

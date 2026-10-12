@@ -1,199 +1,22 @@
-// 再雇用支援 推奨構成 (Forms + Power Automate + SharePoint リスト) のご説明
-// 冒頭は図解だけ、文字情報は後ろにまとめる。働き方支援担当 (今は desknet's NEO AppSuite) との合意用。
-const pptxgen = require("pptxgenjs");
-const React = require("react");
-const RDS = require("react-dom/server");
-const sharp = require("sharp");
-const fa = require("react-icons/fa");
-const bs = require("react-icons/bs");
-const md = require("react-icons/md");
+// 再雇用支援 推奨構成 (Forms + Power Automate + SharePoint リスト) のご説明 — 前半は図解だけ
+const { make, THEME } = require("./deck_common");
+const perm = require("./deck_perm");
 const { applyTheme } = require(process.env.SKILL_DIR + "/scripts/apply_theme.js");
-
 const OUT = process.argv[2] || "deck2.pptx";
 
-const THEME = {
-  name: "Rehire Teal",
-  headFontFace: "Meiryo",
-  bodyFontFace: "Meiryo",
-  colors: {
-    dk1: "1F2A30", lt1: "FFFFFF", dk2: "0F4C5C", lt2: "EEF4F5",
-    accent1: "0F4C5C", accent2: "E36414", accent3: "3E8E85", accent4: "6E4E9E", accent5: "B88A10", accent6: "B3261E",
-    hlink: "0F6CBD", folHlink: "6E4E9E",
-  },
-};
-const HEX = THEME.colors;
-// 役割と道具の色 (hex)
-const R = { app: "6E4E9E", dept: "3E8E85", hr: "E36414", admin: "5B6770", flow: "0F6CBD" };
-const TOOL = { forms: "2E7D32", pa: "0F6CBD", list: "0F4C5C", excel: "1D6F42", mail: "5B6770", appr: "B88A10", pdf: "B3261E", auto: "0F4C5C" };
-const MUTED = "5F7076";
-
-/*------------------------------------------------------------ アイコン */
-const ICONS = {
-  user: fa.FaUser, users: fa.FaUsers, hr: fa.FaUserTie, admin: fa.FaUserCog,
-  forms: fa.FaWpforms, pa: bs.BsLightningChargeFill, list: bs.BsTable, csv: fa.FaFileCsv, pdf: fa.FaFilePdf,
-  mail: md.MdEmail, appr: fa.FaCheckCircle, lock: fa.FaLock, eye: bs.BsEyeFill, print: fa.FaPrint, touch: md.MdOutlineTouchApp, clock: fa.FaClock,
-};
-const PNG = {};
-async function renderIcons() {
-  for (const [k, Comp] of Object.entries(ICONS)) {
-    const svg = RDS.renderToStaticMarkup(React.createElement(Comp, { color: "#FFFFFF", size: 256 }));
-    const buf = await sharp(Buffer.from(svg)).resize(256, 256).png().toBuffer();
-    PNG[k] = "image/png;base64," + buf.toString("base64");
-  }
-}
-
-const pres = new pptxgen();
-pres.layout = "LAYOUT_WIDE";
-pres.title = "再雇用支援 推奨構成のご説明";
-pres.subject = "Forms・Power Automate・SharePoint リストで作るもの";
-pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-const C = pres.SchemeColor;
-
-pres.defineSlideMaster({
-  title: "TITLE", background: { color: C.accent1 },
-  objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.2, w: 11.7, h: 1.4, fontSize: 40, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.8, w: 11.7, h: 1.8, fontSize: 20, color: "CFE3E6", valign: "top", align: "left", margin: 0 }, text: "" } },
-  ],
-});
-pres.defineSlideMaster({
-  title: "SECTION", background: { color: C.accent1 },
-  objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.6, w: 11.7, h: 1.1, fontSize: 36, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 3.85, w: 11.7, h: 1.4, fontSize: 18, color: "CFE3E6", valign: "top", align: "left", margin: 0 }, text: "" } },
-  ],
-  slideNumber: { x: 12.4, y: 7.05, w: 0.6, h: 0.3, fontSize: 10, color: "CFE3E6", align: "right" },
-});
-pres.defineSlideMaster({
-  title: "CONTENT", background: { color: C.background1 },
-  objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.45, y: 0.25, w: 12.4, h: 0.75, fontSize: 26, bold: true, color: C.accent1, valign: "middle", align: "left", margin: 0 }, text: "" } },
-    { text: { text: "再雇用支援 推奨構成のご説明 (検討用)", options: { x: 0.45, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: MUTED, margin: 0 } } },
-  ],
-  slideNumber: { x: 12.4, y: 7.05, w: 0.6, h: 0.3, fontSize: 10, color: MUTED, align: "right" },
-});
-
-/*------------------------------------------------------------ 部品 */
-let seq = 0;
-const nm = (s) => `${s}-${++seq}`;
-function T(s, text, o) { s.addText(text, Object.assign({ isTextBox: true, margin: 0, fontSize: 12, color: C.text1, valign: "top", objectName: nm("t") }, o)); }
-function box(s, x, y, w, h, fill, o = {}) {
-  s.addShape(o.square ? pres.shapes.RECTANGLE : pres.shapes.ROUNDED_RECTANGLE, Object.assign({ x, y, w, h, rectRadius: o.square ? undefined : 0.08,
-    fill: { color: fill }, line: o.line ? { color: o.line, width: o.lw || 1, dashType: o.dash || "solid" } : { type: "none" }, objectName: nm("box") }, o.shadow ? { shadow: { type: "outer", color: "000000", opacity: 0.18, blur: 4, offset: 2, angle: 90 } } : {}));
-}
-function icon(s, key, x, y, d, bg) {
-  s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: bg }, line: { type: "none" }, objectName: nm("ic") });
-  const p = d * 0.56;
-  s.addImage({ data: PNG[key], x: x + (d - p) / 2, y: y + (d - p) / 2, w: p, h: p, objectName: nm("icimg"), altText: key });
-}
-function arrow(s, x1, y1, x2, y2, color = "7D8E94", o = {}) {
-  s.addShape(pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1) || 0.001, h: Math.abs(y2 - y1) || 0.001, flipH: x2 < x1, flipV: y2 < y1,
-    line: { color, width: o.w || 2, endArrowType: o.noHead ? undefined : "triangle", dashType: o.dash || "solid" }, objectName: nm("ar") });
-}
-function chip(s, x, y, text, color, w, h = 0.3, fs = 11) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: h / 2, fill: { color }, line: { type: "none" }, objectName: nm("chip") });
-  T(s, text, { x, y, w, h, fontSize: fs, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-}
-// 見られる人のバッジ (役割の色の丸 + 名前)
-const ROLE_NAME = { app: "希望者", dept: "受入部署", hr: "働き方支援", admin: "管理者" };
-function viewers(s, x, y, roles, o = {}) {
-  icon(s, "eye", x, y, 0.26, "7D8E94");
-  let cx = x + 0.32;
-  roles.forEach((r) => { const label = (o.labels && o.labels[r]) || ROLE_NAME[r]; const w = label.length * 0.135 + 0.2; chip(s, cx, y - 0.01, label, R[r], w, 0.28, 9.5); cx += w + 0.06; });
-}
-function listCard(s, x, y, w, h, name, cols, roles, o = {}) {
-  box(s, x, y, w, h, "FFFFFF", { line: TOOL.list, lw: 1.25, shadow: true });
-  icon(s, "list", x + 0.1, y + 0.08, 0.34, TOOL.list);
-  T(s, name, { x: x + 0.5, y: y + 0.06, w: w - 0.6, h: 0.38, fontSize: o.nfs || 12, bold: true, color: C.accent1, valign: "middle" });
-  T(s, cols, { x: x + 0.12, y: y + 0.5, w: w - 0.24, h: h - 0.88, fontSize: o.cfs || 10, color: C.text1 });
-  viewers(s, x + 0.12, y + h - 0.36, roles, o);
-}
-function actor(s, x, y, key, label, color, d = 0.62) {
-  icon(s, key, x, y, d, color);
-  T(s, label, { x: x - 0.35, y: y + d + 0.04, w: d + 0.7, h: 0.3, fontSize: 11, bold: true, align: "center", color });
-}
-function content(title, section) {
-  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
-  s.addText(title, { placeholder: "title" });
-  return s;
-}
-function table(s, rows, o) {
-  const head = rows[0].map((h) => ({ text: h, options: { bold: true, color: "FFFFFF", fill: { color: HEX.dk2 }, fontSize: o.hfs || 12, valign: "middle" } }));
-  const body = rows.slice(1).map((r, ri) => r.map((cell, ci) => {
-    const t = typeof cell === "string" ? { text: cell, options: {} } : cell;
-    return { text: t.text, options: Object.assign({ fontSize: o.fs || 12, color: HEX.dk1, fill: { color: ri % 2 ? "FFFFFF" : HEX.lt2 }, valign: "middle", bold: ci === 0 }, t.options) };
-  }));
-  s.addTable([head, ...body], { x: o.x, y: o.y, w: o.w, colW: o.colW, rowH: o.rowH, border: { type: "solid", pt: 0.75, color: "C9D6D9" }, margin: 0.06, objectName: nm("tbl") });
-}
-
-/*------------------------------------------------------------ 業務の流れの図 (共通の型) */
-// 誰が → 何に → 何を → Power Automate → できるリスト (見られる人) → 知らせる
-function processSlide(sp) {
-  const s = content(sp.title, "図解");
-  const top = 1.25;
-  // 見出しの帯 (文字だけ)
-  const heads = [["誰が", 0.45, 1.55], ["何に", 2.15, 1.45], ["何を入れるか", 3.75, 2.2], ["Power Automate がすること", 6.1, 2.85], ["できるリストと見られる人", 9.1, 2.6], ["知らせる", 11.85, 1.1]];
-  heads.forEach(([h, x, w]) => T(s, h, { x, y: top, w, h: 0.3, fontSize: 11, bold: true, color: MUTED }));
-  const y0 = top + 0.4;
-  // 誰が
-  actor(s, 0.85, y0 + 0.2, sp.who.icon, sp.who.name, sp.who.color, 0.72);
-  if (sp.who.sub) T(s, sp.who.sub, { x: 0.45, y: y0 + 1.35, w: 1.55, h: 0.9, fontSize: 10, color: MUTED, align: "center" });
-  arrow(s, 1.75, y0 + 0.56, 2.2, y0 + 0.56);
-  // 何に
-  icon(s, sp.tool.icon, 2.45, y0 + 0.2, 0.72, sp.tool.color);
-  T(s, sp.tool.name, { x: 2.1, y: y0 + 0.98, w: 1.45, h: 0.6, fontSize: 11, bold: true, align: "center", color: sp.tool.color });
-  arrow(s, 3.3, y0 + 0.56, 3.72, y0 + 0.56);
-  // 何を入れるか
-  const ih = sp.inputH || 4.6;
-  box(s, 3.75, y0, 2.2, ih, "F3F7F4", { line: sp.tool.color, lw: 1 });
-  const gap = sp.inputs.length > 10 ? 0.3 : 0.36;
-  sp.inputs.forEach((t, i) => {
-    const req = t.includes("*");
-    T(s, (req ? "● " : "○ ") + t.replace("*", ""), { x: 3.88, y: y0 + 0.12 + i * gap, w: 2.0, h: gap - 0.02, fontSize: 11, color: req ? C.text1 : MUTED, bold: req });
-  });
-  T(s, "● 必須  ○ 任意", { x: 3.88, y: y0 + ih - 0.92, w: 2.0, h: 0.25, fontSize: 9, color: MUTED });
-  if (sp.inputNote) T(s, sp.inputNote, { x: 3.88, y: y0 + ih - 0.62, w: 2.0, h: 0.55, fontSize: 9, color: MUTED });
-  arrow(s, 5.95, y0 + 0.56, 6.15, y0 + 0.56);
-  // Power Automate
-  box(s, 6.15, y0, 2.75, ih, "EAF2FB", { line: TOOL.pa, lw: 1.25 });
-  icon(s, "pa", 6.25, y0 + 0.1, 0.42, TOOL.pa);
-  T(s, sp.flowName, { x: 6.73, y: y0 + 0.1, w: 2.1, h: 0.42, fontSize: 11, bold: true, color: TOOL.pa, valign: "middle" });
-  sp.steps.forEach((t, i) => {
-    const yy = y0 + 0.65 + i * (sp.stepGap || 0.62);
-    s.addShape(pres.shapes.OVAL, { x: 6.27, y: yy + 0.02, w: 0.26, h: 0.26, fill: { color: TOOL.pa }, line: { type: "none" }, objectName: nm("n") });
-    T(s, String(i + 1), { x: 6.27, y: yy + 0.02, w: 0.26, h: 0.26, fontSize: 10, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-    T(s, t, { x: 6.6, y: yy, w: 2.25, h: (sp.stepGap || 0.62) - 0.04, fontSize: 10.5 });
-  });
-  // リスト
-  let ly = y0;
-  sp.lists.forEach((l) => {
-    arrow(s, 8.9, ly + 0.3, 9.1, ly + 0.3, TOOL.pa);
-    listCard(s, 9.1, ly, 2.6, l.h, l.name, l.cols, l.roles, { labels: l.labels });
-    ly += l.h + 0.15;
-  });
-  // 知らせる
-  sp.notify.forEach((n, i) => {
-    const yy = y0 + i * 1.15;
-    icon(s, n.icon || "mail", 12.05, yy + 0.05, 0.5, n.color || TOOL.mail);
-    T(s, n.text, { x: 11.82, y: yy + 0.58, w: 1.1, h: 0.55, fontSize: 9.5, align: "center", color: C.text1 });
-  });
-  if (sp.foot) {
-    box(s, 0.45, 6.45, 12.45, 0.5, "FBE9E0");
-    T(s, sp.foot, { x: 0.6, y: 6.45, w: 12.2, h: 0.5, fontSize: 12, bold: true, color: C.accent2, valign: "middle" });
-  }
-  return s;
-}
-
-/*============================================================ build */
 async function build() {
-  await renderIcons();
+  const ctx = await make({ title: "再雇用支援 推奨構成のご説明", subject: "Forms・Power Automate・SharePoint リストで作るもの", footer: "再雇用支援 推奨構成のご説明 (検討用)" });
+  const { pres, C, H, HEX, R, TOOL, MUTED, ROLE_NAME, nm } = ctx;
+  const { T, box, icon, arrow, chip, actor, content, table } = H;
+  const processSlide = (sp) => H.processSlide(sp, "図解");
+  const P = perm.add(ctx, "forms", "図解");
 
   // ---- 1. 表紙
   pres.addSection({ title: "図解" });
   {
     const s = pres.addSlide({ masterName: "TITLE", sectionTitle: "図解" });
     s.addText("再雇用支援 推奨構成のご説明", { placeholder: "title" });
-    s.addText("Forms で入れて、Power Automate が処理し、SharePoint リストに残す\n働き方支援担当との合意用 (ベンダーの見積の前に) / 2026-10-12 検討用", { placeholder: "body" });
+    s.addText("Forms で入れて、Power Automate が処理し、SharePoint リストに残す (Power Apps の画面 0・Forms 2・ビュー 5)\n働き方支援担当との合意用 (ベンダーの見積の前に) / 2026-10-12 検討用", { placeholder: "body" });
     s.addNotes("前半は図だけで流れをつかんでもらい、細かい文字の情報は後半にまとめています。");
   }
 
@@ -278,6 +101,8 @@ async function build() {
     box(s, 0.4, 6.62, 12.5, 0.38, HEX.lt2);
     T(s, "希望者はリストを読まない (出した内容は Forms の控え、条件は承認の依頼で見る)。部署が読めるのは写しの自部署の行だけ。リストに書くのは Power Automate だけ", { x: 0.55, y: 6.62, w: 12.3, h: 0.38, fontSize: 11, bold: true, color: C.accent1, valign: "middle" });
   }
+
+  P.counts();
 
   // ---- 4〜9. 業務の流れ
   processSlide({
@@ -440,6 +265,12 @@ async function build() {
     });
     T(s, "希望者の列は全部「-」: 希望者はリストを開けない。自分の内容は Forms の控え、条件は承認の依頼、契約書は印刷で受け取る", { x: 0.45, y: 6.5, w: 12.45, h: 0.4, fontSize: 12, bold: true, color: C.accent1 });
   }
+
+  // ---- 権限の設定 (3 段・自動・手動・確かめ方)
+  P.layers();
+  P.auto();
+  P.manual();
+  P.check();
 
   // ---- 12. 1 件の申請の流れ
   {

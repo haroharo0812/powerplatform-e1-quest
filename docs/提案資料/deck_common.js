@@ -21,7 +21,7 @@ const ICONS = {
   user: fa.FaUser, users: fa.FaUsers, hr: fa.FaUserTie, admin: fa.FaUserCog, forms: fa.FaWpforms, pa: bs.BsLightningChargeFill, list: bs.BsTable,
   csv: fa.FaFileCsv, pdf: fa.FaFilePdf, mail: md.MdEmail, appr: fa.FaCheckCircle, lock: fa.FaLock, eye: bs.BsEyeFill, print: fa.FaPrint,
   touch: md.MdOutlineTouchApp, clock: fa.FaClock, app: md.MdApps, edit: fa.FaPen, undo: fa.FaUndo, key: fa.FaKey, warn: fa.FaExclamationTriangle,
-  ok: fa.FaCheck, ng: fa.FaTimes, gear: fa.FaCog, history: fa.FaHistory, link: fa.FaLink, rocket: fa.FaRocket, yen: fa.FaYenSign,
+  ok: fa.FaCheck, ng: fa.FaTimes, share: fa.FaShareAlt, shield: fa.FaUserShield, site: fa.FaSitemap, layers: fa.FaLayerGroup, check: fa.FaClipboardCheck, ban: fa.FaBan, userplus: fa.FaUserPlus, play: fa.FaPlay, gear: fa.FaCog, history: fa.FaHistory, link: fa.FaLink, rocket: fa.FaRocket, yen: fa.FaYenSign,
 };
 
 async function make(opts) {
