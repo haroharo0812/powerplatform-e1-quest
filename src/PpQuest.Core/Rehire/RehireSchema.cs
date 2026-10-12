@@ -101,7 +101,7 @@ public static class RehireSchema
             L("再雇用役割", "RehireRoles", "働き方支援担当と受入部署の担当者 (載っていない人は希望者)",
                 C("氏名", SpType.Text, "Title"), C("メール", SpType.Text, "Mail", true), C("役割", SpType.Choice, "Role", choices: ["働き方支援", "受入部署"]), C("部署", SpType.Lookup, "Dept", lookup: "部署マスタ")),
             L("社員照合", "EmployeeCheck", "社員番号とメールの対応 (人事システムから取り込む。働き方支援担当とフローだけ)",
-                C("社員番号", SpType.Text, "Title", true), C("メール", SpType.Text, "Mail", true), C("氏名", SpType.Text, "FullName"), C("生年月日", SpType.DateTime, "Birth"), C("定年到達日", SpType.DateTime, "RetireDate")),
+                C("社員番号", SpType.Text, "Title", true), C("メール", SpType.Text, "Mail", true), C("氏名", SpType.Text, "FullName"), C("所属", SpType.Text, "Dept"), C("職種", SpType.Text, "Job"), C("生年月日", SpType.DateTime, "Birth"), C("定年到達日", SpType.DateTime, "RetireDate")),
             app,
             L("部署募集", "DeptOpenings", "受入部署の募集 (自部署の担当者と働き方支援担当)",
                 C("職種", SpType.Choice, "Title", choices: Jobs), C("部署", SpType.Lookup, "Dept", true, "部署マスタ"), C("業務内容", SpType.Note, "Work"), C("勤務地", SpType.Choice, "Site", choices: Sites),
